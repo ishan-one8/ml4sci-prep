@@ -1,0 +1,30 @@
+{
+ "validation": {
+  "macro_auc": 0.99404,
+  "accuracy": 0.9593333333333334,
+  "auc_no": 0.99543,
+  "auc_sphere": 0.990285,
+  "auc_vort": 0.996405
+ },
+ "validation + TTA": {
+  "macro_auc": 0.9960496666666666,
+  "accuracy": 0.9663333333333334,
+  "auc_no": 0.9967790000000001,
+  "auc_sphere": 0.99354,
+  "auc_vort": 0.99783
+ },
+ "held-out test": {
+  "macro_auc": 0.9930882533333335,
+  "accuracy": 0.9576,
+  "auc_no": 0.99428448,
+  "auc_sphere": 0.98801512,
+  "auc_vort": 0.99696516
+ },
+ "held-out test + TTA": {
+  "macro_auc": 0.9952121066666666,
+  "accuracy": 0.9670666666666666,
+  "auc_no": 0.9956432,
+  "auc_sphere": 0.9918464,
+  "auc_vort": 0.9981467199999999
+ }
+}

@@ -5,3 +5,5 @@ scikit-learn
 matplotlib
 jupyter
 nbformat
+sympy>=1.14
+pytest

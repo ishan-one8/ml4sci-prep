@@ -1,0 +1,2654 @@
+[
+ {
+  "name": "I.6.2a",
+  "formula": "exp(-theta**2/2)/sqrt(2*pi)",
+  "variables": [
+   "theta"
+  ],
+  "tokens": [
+   "div",
+   "sqrt",
+   "INT+",
+   "2",
+   "mul",
+   "mul",
+   "INT+",
+   "2",
+   "sqrt",
+   "pi",
+   "exp",
+   "div",
+   "pow",
+   "x1",
+   "INT+",
+   "2",
+   "INT+",
+   "2"
+  ],
+  "metadata_fixed": ""
+ },
+ {
+  "name": "I.6.2",
+  "formula": "exp(-(theta/sigma)**2/2)/(sqrt(2*pi)*sigma)",
+  "variables": [
+   "sigma",
+   "theta"
+  ],
+  "tokens": [
+   "div",
+   "sqrt",
+   "INT+",
+   "2",
+   "mul",
+   "mul",
+   "mul",
+   "INT+",
+   "2",
+   "sqrt",
+   "pi",
+   "x1",
+   "exp",
+   "div",
+   "pow",
+   "x2",
+   "INT+",
+   "2",
+   "mul",
+   "INT+",
+   "2",
+   "pow",
+   "x1",
+   "INT+",
+   "2"
+  ],
+  "metadata_fixed": ""
+ },
+ {
+  "name": "I.6.2b",
+  "formula": "exp(-((theta-theta1)/sigma)**2/2)/(sqrt(2*pi)*sigma)",
+  "variables": [
+   "sigma",
+   "theta",
+   "theta1"
+  ],
+  "tokens": [
+   "div",
+   "sqrt",
+   "INT+",
+   "2",
+   "mul",
+   "mul",
+   "mul",
+   "INT+",
+   "2",
+   "sqrt",
+   "pi",
+   "x1",
+   "exp",
+   "div",
+   "pow",
+   "sub",
+   "x2",
+   "x3",
+   "INT+",
+   "2",
+   "mul",
+   "INT+",
+   "2",
+   "pow",
+   "x1",
+   "INT+",
+   "2"
+  ],
+  "metadata_fixed": ""
+ },
+ {
+  "name": "I.8.14",
+  "formula": "sqrt((x2-x1)**2+(y2-y1)**2)",
+  "variables": [
+   "x1",
+   "x2",
+   "y1",
+   "y2"
+  ],
+  "tokens": [
+   "sqrt",
+   "add",
+   "pow",
+   "sub",
+   "x2",
+   "x1",
+   "INT+",
+   "2",
+   "pow",
+   "sub",
+   "x4",
+   "x3",
+   "INT+",
+   "2"
+  ],
+  "metadata_fixed": ""
+ },
+ {
+  "name": "I.9.18",
+  "formula": "G*m1*m2/((x2-x1)**2+(y2-y1)**2+(z2-z1)**2)",
+  "variables": [
+   "m1",
+   "m2",
+   "G",
+   "x1",
+   "x2",
+   "y1",
+   "y2",
+   "z1",
+   "z2"
+  ],
+  "tokens": [
+   "div",
+   "mul",
+   "mul",
+   "x1",
+   "x2",
+   "x3",
+   "add",
+   "add",
+   "pow",
+   "sub",
+   "x5",
+   "x4",
+   "INT+",
+   "2",
+   "pow",
+   "sub",
+   "x7",
+   "x6",
+   "INT+",
+   "2",
+   "pow",
+   "sub",
+   "x9",
+   "x8",
+   "INT+",
+   "2"
+  ],
+  "metadata_fixed": ""
+ },
+ {
+  "name": "I.10.7",
+  "formula": "m_0/sqrt(1-v**2/c**2)",
+  "variables": [
+   "m_0",
+   "v",
+   "c"
+  ],
+  "tokens": [
+   "div",
+   "x1",
+   "sqrt",
+   "sub",
+   "INT+",
+   "1",
+   "div",
+   "pow",
+   "x2",
+   "INT+",
+   "2",
+   "pow",
+   "x3",
+   "INT+",
+   "2"
+  ],
+  "metadata_fixed": ""
+ },
+ {
+  "name": "I.11.19",
+  "formula": "x1*y1+x2*y2+x3*y3",
+  "variables": [
+   "x1",
+   "x2",
+   "x3",
+   "y1",
+   "y2",
+   "y3"
+  ],
+  "tokens": [
+   "add",
+   "add",
+   "mul",
+   "x1",
+   "x4",
+   "mul",
+   "x2",
+   "x5",
+   "mul",
+   "x3",
+   "x6"
+  ],
+  "metadata_fixed": ""
+ },
+ {
+  "name": "I.12.1",
+  "formula": "mu*Nn",
+  "variables": [
+   "mu",
+   "Nn"
+  ],
+  "tokens": [
+   "mul",
+   "x1",
+   "x2"
+  ],
+  "metadata_fixed": ""
+ },
+ {
+  "name": "I.12.2",
+  "formula": "q1*q2*r/(4*pi*epsilon*r**3)",
+  "variables": [
+   "q1",
+   "q2",
+   "epsilon",
+   "r"
+  ],
+  "tokens": [
+   "div",
+   "mul",
+   "x1",
+   "x2",
+   "mul",
+   "mul",
+   "mul",
+   "INT+",
+   "4",
+   "pi",
+   "x3",
+   "pow",
+   "x4",
+   "INT+",
+   "2"
+  ],
+  "metadata_fixed": ""
+ },
+ {
+  "name": "I.12.4",
+  "formula": "q1*r/(4*pi*epsilon*r**3)",
+  "variables": [
+   "q1",
+   "epsilon",
+   "r"
+  ],
+  "tokens": [
+   "div",
+   "x1",
+   "mul",
+   "mul",
+   "mul",
+   "INT+",
+   "4",
+   "pi",
+   "x2",
+   "pow",
+   "x3",
+   "INT+",
+   "2"
+  ],
+  "metadata_fixed": ""
+ },
+ {
+  "name": "I.12.5",
+  "formula": "q2*Ef",
+  "variables": [
+   "q2",
+   "Ef"
+  ],
+  "tokens": [
+   "mul",
+   "x1",
+   "x2"
+  ],
+  "metadata_fixed": ""
+ },
+ {
+  "name": "I.12.11",
+  "formula": "q*(Ef+B*v*sin(theta))",
+  "variables": [
+   "q",
+   "Ef",
+   "B",
+   "v",
+   "theta"
+  ],
+  "tokens": [
+   "mul",
+   "x1",
+   "add",
+   "x2",
+   "mul",
+   "mul",
+   "x3",
+   "x4",
+   "sin",
+   "x5"
+  ],
+  "metadata_fixed": ""
+ },
+ {
+  "name": "I.13.4",
+  "formula": "1/2*m*(v**2+u**2+w**2)",
+  "variables": [
+   "m",
+   "v",
+   "u",
+   "w"
+  ],
+  "tokens": [
+   "div",
+   "mul",
+   "x1",
+   "add",
+   "add",
+   "pow",
+   "x2",
+   "INT+",
+   "2",
+   "pow",
+   "x3",
+   "INT+",
+   "2",
+   "pow",
+   "x4",
+   "INT+",
+   "2",
+   "INT+",
+   "2"
+  ],
+  "metadata_fixed": ""
+ },
+ {
+  "name": "I.13.12",
+  "formula": "G*m1*m2*(1/r2-1/r1)",
+  "variables": [
+   "m1",
+   "m2",
+   "r1",
+   "r2",
+   "G"
+  ],
+  "tokens": [
+   "mul",
+   "mul",
+   "mul",
+   "x1",
+   "x2",
+   "x5",
+   "sub",
+   "div",
+   "INT+",
+   "1",
+   "x4",
+   "div",
+   "INT+",
+   "1",
+   "x3"
+  ],
+  "metadata_fixed": ""
+ },
+ {
+  "name": "I.14.3",
+  "formula": "m*g*z",
+  "variables": [
+   "m",
+   "g",
+   "z"
+  ],
+  "tokens": [
+   "mul",
+   "mul",
+   "x1",
+   "x2",
+   "x3"
+  ],
+  "metadata_fixed": ""
+ },
+ {
+  "name": "I.14.4",
+  "formula": "1/2*k_spring*x**2",
+  "variables": [
+   "k_spring",
+   "x"
+  ],
+  "tokens": [
+   "div",
+   "mul",
+   "x1",
+   "pow",
+   "x2",
+   "INT+",
+   "2",
+   "INT+",
+   "2"
+  ],
+  "metadata_fixed": ""
+ },
+ {
+  "name": "I.15.3x",
+  "formula": "(x-u*t)/sqrt(1-u**2/c**2)",
+  "variables": [
+   "x",
+   "u",
+   "c",
+   "t"
+  ],
+  "tokens": [
+   "div",
+   "sub",
+   "x1",
+   "mul",
+   "x2",
+   "x4",
+   "sqrt",
+   "sub",
+   "INT+",
+   "1",
+   "div",
+   "pow",
+   "x2",
+   "INT+",
+   "2",
+   "pow",
+   "x3",
+   "INT+",
+   "2"
+  ],
+  "metadata_fixed": ""
+ },
+ {
+  "name": "I.15.3t",
+  "formula": "(t-u*x/c**2)/sqrt(1-u**2/c**2)",
+  "variables": [
+   "x",
+   "c",
+   "u",
+   "t"
+  ],
+  "tokens": [
+   "div",
+   "sub",
+   "x4",
+   "div",
+   "mul",
+   "x1",
+   "x3",
+   "pow",
+   "x2",
+   "INT+",
+   "2",
+   "sqrt",
+   "sub",
+   "INT+",
+   "1",
+   "div",
+   "pow",
+   "x3",
+   "INT+",
+   "2",
+   "pow",
+   "x2",
+   "INT+",
+   "2"
+  ],
+  "metadata_fixed": ""
+ },
+ {
+  "name": "I.15.1",
+  "formula": "m_0*v/sqrt(1-v**2/c**2)",
+  "variables": [
+   "m_0",
+   "v",
+   "c"
+  ],
+  "tokens": [
+   "div",
+   "mul",
+   "x1",
+   "x2",
+   "sqrt",
+   "sub",
+   "INT+",
+   "1",
+   "div",
+   "pow",
+   "x2",
+   "INT+",
+   "2",
+   "pow",
+   "x3",
+   "INT+",
+   "2"
+  ],
+  "metadata_fixed": ""
+ },
+ {
+  "name": "I.16.6",
+  "formula": "(u+v)/(1+u*v/c**2)",
+  "variables": [
+   "c",
+   "v",
+   "u"
+  ],
+  "tokens": [
+   "div",
+   "add",
+   "x2",
+   "x3",
+   "add",
+   "INT+",
+   "1",
+   "div",
+   "mul",
+   "x2",
+   "x3",
+   "pow",
+   "x1",
+   "INT+",
+   "2"
+  ],
+  "metadata_fixed": ""
+ },
+ {
+  "name": "I.18.4",
+  "formula": "(m1*r1+m2*r2)/(m1+m2)",
+  "variables": [
+   "m1",
+   "m2",
+   "r1",
+   "r2"
+  ],
+  "tokens": [
+   "div",
+   "add",
+   "mul",
+   "x1",
+   "x3",
+   "mul",
+   "x2",
+   "x4",
+   "add",
+   "x1",
+   "x2"
+  ],
+  "metadata_fixed": ""
+ },
+ {
+  "name": "I.18.12",
+  "formula": "r*F*sin(theta)",
+  "variables": [
+   "r",
+   "F",
+   "theta"
+  ],
+  "tokens": [
+   "mul",
+   "mul",
+   "x1",
+   "x2",
+   "sin",
+   "x3"
+  ],
+  "metadata_fixed": "listed 2 variables ['r', 'F'], formula uses ['F', 'r', 'theta']"
+ },
+ {
+  "name": "I.18.14",
+  "formula": "m*r*v*sin(theta)",
+  "variables": [
+   "m",
+   "r",
+   "v",
+   "theta"
+  ],
+  "tokens": [
+   "mul",
+   "mul",
+   "mul",
+   "x1",
+   "x2",
+   "x3",
+   "sin",
+   "x4"
+  ],
+  "metadata_fixed": "listed 3 variables ['m', 'r', 'v'], formula uses ['m', 'r', 'theta', 'v']"
+ },
+ {
+  "name": "I.24.6",
+  "formula": "1/2*m*(omega**2+omega_0**2)*1/2*x**2",
+  "variables": [
+   "m",
+   "omega",
+   "omega_0",
+   "x"
+  ],
+  "tokens": [
+   "div",
+   "mul",
+   "mul",
+   "x1",
+   "pow",
+   "x4",
+   "INT+",
+   "2",
+   "add",
+   "pow",
+   "x2",
+   "INT+",
+   "2",
+   "pow",
+   "x3",
+   "INT+",
+   "2",
+   "INT+",
+   "4"
+  ],
+  "metadata_fixed": ""
+ },
+ {
+  "name": "I.25.13",
+  "formula": "q/C",
+  "variables": [
+   "q",
+   "C"
+  ],
+  "tokens": [
+   "div",
+   "x1",
+   "x2"
+  ],
+  "metadata_fixed": ""
+ },
+ {
+  "name": "I.26.2",
+  "formula": "asin(n*sin(theta2))",
+  "variables": [
+   "n",
+   "theta2"
+  ],
+  "tokens": [
+   "asin",
+   "mul",
+   "x1",
+   "sin",
+   "x2"
+  ],
+  "metadata_fixed": ""
+ },
+ {
+  "name": "I.27.6",
+  "formula": "1/(1/d1+n/d2)",
+  "variables": [
+   "d1",
+   "d2",
+   "n"
+  ],
+  "tokens": [
+   "div",
+   "INT+",
+   "1",
+   "add",
+   "div",
+   "x3",
+   "x2",
+   "div",
+   "INT+",
+   "1",
+   "x1"
+  ],
+  "metadata_fixed": ""
+ },
+ {
+  "name": "I.29.4",
+  "formula": "omega/c",
+  "variables": [
+   "omega",
+   "c"
+  ],
+  "tokens": [
+   "div",
+   "x1",
+   "x2"
+  ],
+  "metadata_fixed": ""
+ },
+ {
+  "name": "I.29.16",
+  "formula": "sqrt(x1**2+x2**2-2*x1*x2*cos(theta1-theta2))",
+  "variables": [
+   "x1",
+   "x2",
+   "theta1",
+   "theta2"
+  ],
+  "tokens": [
+   "sqrt",
+   "add",
+   "sub",
+   "pow",
+   "x1",
+   "INT+",
+   "2",
+   "mul",
+   "mul",
+   "mul",
+   "INT+",
+   "2",
+   "x1",
+   "x2",
+   "cos",
+   "sub",
+   "x3",
+   "x4",
+   "pow",
+   "x2",
+   "INT+",
+   "2"
+  ],
+  "metadata_fixed": ""
+ },
+ {
+  "name": "I.30.3",
+  "formula": "Int_0*sin(n*theta/2)**2/sin(theta/2)**2",
+  "variables": [
+   "Int_0",
+   "theta",
+   "n"
+  ],
+  "tokens": [
+   "div",
+   "mul",
+   "x1",
+   "pow",
+   "sin",
+   "div",
+   "mul",
+   "x2",
+   "x3",
+   "INT+",
+   "2",
+   "INT+",
+   "2",
+   "pow",
+   "sin",
+   "div",
+   "x2",
+   "INT+",
+   "2",
+   "INT+",
+   "2"
+  ],
+  "metadata_fixed": ""
+ },
+ {
+  "name": "I.30.5",
+  "formula": "asin(lambd/(n*d))",
+  "variables": [
+   "lambd",
+   "d",
+   "n"
+  ],
+  "tokens": [
+   "asin",
+   "div",
+   "x1",
+   "mul",
+   "x2",
+   "x3"
+  ],
+  "metadata_fixed": ""
+ },
+ {
+  "name": "I.32.5",
+  "formula": "q**2*a**2/(6*pi*epsilon*c**3)",
+  "variables": [
+   "q",
+   "a",
+   "epsilon",
+   "c"
+  ],
+  "tokens": [
+   "div",
+   "mul",
+   "pow",
+   "x1",
+   "INT+",
+   "2",
+   "pow",
+   "x2",
+   "INT+",
+   "2",
+   "mul",
+   "mul",
+   "mul",
+   "INT+",
+   "6",
+   "pi",
+   "x3",
+   "pow",
+   "x4",
+   "INT+",
+   "3"
+  ],
+  "metadata_fixed": ""
+ },
+ {
+  "name": "I.32.17",
+  "formula": "(1/2*epsilon*c*Ef**2)*(8*pi*r**2/3)*(omega**4/(omega**2-omega_0**2)**2)",
+  "variables": [
+   "epsilon",
+   "c",
+   "Ef",
+   "r",
+   "omega",
+   "omega_0"
+  ],
+  "tokens": [
+   "div",
+   "mul",
+   "mul",
+   "mul",
+   "mul",
+   "mul",
+   "mul",
+   "INT+",
+   "4",
+   "pi",
+   "x1",
+   "x2",
+   "pow",
+   "x3",
+   "INT+",
+   "2",
+   "pow",
+   "x4",
+   "INT+",
+   "2",
+   "pow",
+   "x5",
+   "INT+",
+   "4",
+   "mul",
+   "INT+",
+   "3",
+   "pow",
+   "sub",
+   "pow",
+   "x5",
+   "INT+",
+   "2",
+   "pow",
+   "x6",
+   "INT+",
+   "2",
+   "INT+",
+   "2"
+  ],
+  "metadata_fixed": ""
+ },
+ {
+  "name": "I.34.8",
+  "formula": "q*v*B/p",
+  "variables": [
+   "q",
+   "v",
+   "B",
+   "p"
+  ],
+  "tokens": [
+   "div",
+   "mul",
+   "mul",
+   "x1",
+   "x2",
+   "x3",
+   "x4"
+  ],
+  "metadata_fixed": ""
+ },
+ {
+  "name": "I.34.1",
+  "formula": "omega_0/(1-v/c)",
+  "variables": [
+   "c",
+   "v",
+   "omega_0"
+  ],
+  "tokens": [
+   "div",
+   "x3",
+   "sub",
+   "INT+",
+   "1",
+   "div",
+   "x2",
+   "x1"
+  ],
+  "metadata_fixed": ""
+ },
+ {
+  "name": "I.34.14",
+  "formula": "(1+v/c)/sqrt(1-v**2/c**2)*omega_0",
+  "variables": [
+   "c",
+   "v",
+   "omega_0"
+  ],
+  "tokens": [
+   "div",
+   "mul",
+   "x3",
+   "add",
+   "INT+",
+   "1",
+   "div",
+   "x2",
+   "x1",
+   "sqrt",
+   "sub",
+   "INT+",
+   "1",
+   "div",
+   "pow",
+   "x2",
+   "INT+",
+   "2",
+   "pow",
+   "x1",
+   "INT+",
+   "2"
+  ],
+  "metadata_fixed": ""
+ },
+ {
+  "name": "I.34.27",
+  "formula": "(h/(2*pi))*omega",
+  "variables": [
+   "omega",
+   "h"
+  ],
+  "tokens": [
+   "div",
+   "mul",
+   "x1",
+   "x2",
+   "mul",
+   "INT+",
+   "2",
+   "pi"
+  ],
+  "metadata_fixed": ""
+ },
+ {
+  "name": "I.37.4",
+  "formula": "I1+I2+2*sqrt(I1*I2)*cos(delta)",
+  "variables": [
+   "I1",
+   "I2",
+   "delta"
+  ],
+  "tokens": [
+   "add",
+   "add",
+   "x1",
+   "x2",
+   "mul",
+   "mul",
+   "INT+",
+   "2",
+   "sqrt",
+   "mul",
+   "x1",
+   "x2",
+   "cos",
+   "x3"
+  ],
+  "metadata_fixed": ""
+ },
+ {
+  "name": "I.38.12",
+  "formula": "4*pi*epsilon*(h/(2*pi))**2/(m*q**2)",
+  "variables": [
+   "m",
+   "q",
+   "h",
+   "epsilon"
+  ],
+  "tokens": [
+   "div",
+   "mul",
+   "pow",
+   "x3",
+   "INT+",
+   "2",
+   "x4",
+   "mul",
+   "mul",
+   "pi",
+   "x1",
+   "pow",
+   "x2",
+   "INT+",
+   "2"
+  ],
+  "metadata_fixed": "listed 3 variables ['m', 'q', 'h'], formula uses ['epsilon', 'h', 'm', 'q']"
+ },
+ {
+  "name": "I.39.1",
+  "formula": "3/2*pr*V",
+  "variables": [
+   "pr",
+   "V"
+  ],
+  "tokens": [
+   "div",
+   "mul",
+   "mul",
+   "INT+",
+   "3",
+   "x1",
+   "x2",
+   "INT+",
+   "2"
+  ],
+  "metadata_fixed": ""
+ },
+ {
+  "name": "I.39.11",
+  "formula": "1/(gamma-1)*pr*V",
+  "variables": [
+   "gamma",
+   "pr",
+   "V"
+  ],
+  "tokens": [
+   "div",
+   "mul",
+   "x2",
+   "x3",
+   "sub",
+   "x1",
+   "INT+",
+   "1"
+  ],
+  "metadata_fixed": ""
+ },
+ {
+  "name": "I.39.22",
+  "formula": "n*kb*T/V",
+  "variables": [
+   "n",
+   "T",
+   "V",
+   "kb"
+  ],
+  "tokens": [
+   "div",
+   "mul",
+   "mul",
+   "x1",
+   "x2",
+   "x4",
+   "x3"
+  ],
+  "metadata_fixed": ""
+ },
+ {
+  "name": "I.40.1",
+  "formula": "n_0*exp(-m*g*x/(kb*T))",
+  "variables": [
+   "n_0",
+   "m",
+   "x",
+   "T",
+   "g",
+   "kb"
+  ],
+  "tokens": [
+   "div",
+   "x1",
+   "exp",
+   "div",
+   "mul",
+   "mul",
+   "x2",
+   "x3",
+   "x5",
+   "mul",
+   "x4",
+   "x6"
+  ],
+  "metadata_fixed": ""
+ },
+ {
+  "name": "I.41.16",
+  "formula": "h/(2*pi)*omega**3/(pi**2*c**2*(exp((h/(2*pi))*omega/(kb*T))-1))",
+  "variables": [
+   "omega",
+   "T",
+   "h",
+   "kb",
+   "c"
+  ],
+  "tokens": [
+   "div",
+   "mul",
+   "pow",
+   "x1",
+   "INT+",
+   "3",
+   "x3",
+   "mul",
+   "mul",
+   "mul",
+   "INT+",
+   "2",
+   "pow",
+   "pi",
+   "INT+",
+   "3",
+   "pow",
+   "x5",
+   "INT+",
+   "2",
+   "sub",
+   "exp",
+   "div",
+   "mul",
+   "x1",
+   "x3",
+   "mul",
+   "mul",
+   "mul",
+   "INT+",
+   "2",
+   "pi",
+   "x2",
+   "x4",
+   "INT+",
+   "1"
+  ],
+  "metadata_fixed": ""
+ },
+ {
+  "name": "I.43.16",
+  "formula": "mu_drift*q*Volt/d",
+  "variables": [
+   "mu_drift",
+   "q",
+   "Volt",
+   "d"
+  ],
+  "tokens": [
+   "div",
+   "mul",
+   "mul",
+   "x1",
+   "x2",
+   "x3",
+   "x4"
+  ],
+  "metadata_fixed": ""
+ },
+ {
+  "name": "I.43.31",
+  "formula": "mob*kb*T",
+  "variables": [
+   "mob",
+   "T",
+   "kb"
+  ],
+  "tokens": [
+   "mul",
+   "mul",
+   "x1",
+   "x2",
+   "x3"
+  ],
+  "metadata_fixed": ""
+ },
+ {
+  "name": "I.43.43",
+  "formula": "1/(gamma-1)*kb*v/A",
+  "variables": [
+   "gamma",
+   "kb",
+   "A",
+   "v"
+  ],
+  "tokens": [
+   "div",
+   "mul",
+   "x2",
+   "x4",
+   "mul",
+   "x3",
+   "sub",
+   "x1",
+   "INT+",
+   "1"
+  ],
+  "metadata_fixed": ""
+ },
+ {
+  "name": "I.44.4",
+  "formula": "n*kb*T*ln(V2/V1)",
+  "variables": [
+   "n",
+   "kb",
+   "T",
+   "V1",
+   "V2"
+  ],
+  "tokens": [
+   "mul",
+   "mul",
+   "mul",
+   "x1",
+   "x2",
+   "x3",
+   "log",
+   "div",
+   "x5",
+   "x4"
+  ],
+  "metadata_fixed": ""
+ },
+ {
+  "name": "I.47.23",
+  "formula": "sqrt(gamma*pr/rho)",
+  "variables": [
+   "gamma",
+   "pr",
+   "rho"
+  ],
+  "tokens": [
+   "sqrt",
+   "div",
+   "mul",
+   "x1",
+   "x2",
+   "x3"
+  ],
+  "metadata_fixed": ""
+ },
+ {
+  "name": "I.48.2",
+  "formula": "m*c**2/sqrt(1-v**2/c**2)",
+  "variables": [
+   "m",
+   "v",
+   "c"
+  ],
+  "tokens": [
+   "div",
+   "mul",
+   "x1",
+   "pow",
+   "x3",
+   "INT+",
+   "2",
+   "sqrt",
+   "sub",
+   "INT+",
+   "1",
+   "div",
+   "pow",
+   "x2",
+   "INT+",
+   "2",
+   "pow",
+   "x3",
+   "INT+",
+   "2"
+  ],
+  "metadata_fixed": ""
+ },
+ {
+  "name": "I.50.26",
+  "formula": "x1*(cos(omega*t)+alpha*cos(omega*t)**2)",
+  "variables": [
+   "x1",
+   "omega",
+   "t",
+   "alpha"
+  ],
+  "tokens": [
+   "mul",
+   "x1",
+   "add",
+   "mul",
+   "x4",
+   "pow",
+   "cos",
+   "mul",
+   "x2",
+   "x3",
+   "INT+",
+   "2",
+   "cos",
+   "mul",
+   "x2",
+   "x3"
+  ],
+  "metadata_fixed": ""
+ },
+ {
+  "name": "II.2.42",
+  "formula": "kappa*(T2-T1)*A/d",
+  "variables": [
+   "kappa",
+   "T1",
+   "T2",
+   "A",
+   "d"
+  ],
+  "tokens": [
+   "div",
+   "mul",
+   "mul",
+   "x1",
+   "x4",
+   "sub",
+   "x3",
+   "x2",
+   "x5"
+  ],
+  "metadata_fixed": ""
+ },
+ {
+  "name": "II.3.24",
+  "formula": "Pwr/(4*pi*r**2)",
+  "variables": [
+   "Pwr",
+   "r"
+  ],
+  "tokens": [
+   "div",
+   "x1",
+   "mul",
+   "mul",
+   "INT+",
+   "4",
+   "pi",
+   "pow",
+   "x2",
+   "INT+",
+   "2"
+  ],
+  "metadata_fixed": ""
+ },
+ {
+  "name": "II.4.23",
+  "formula": "q/(4*pi*epsilon*r)",
+  "variables": [
+   "q",
+   "epsilon",
+   "r"
+  ],
+  "tokens": [
+   "div",
+   "x1",
+   "mul",
+   "mul",
+   "mul",
+   "INT+",
+   "4",
+   "pi",
+   "x2",
+   "x3"
+  ],
+  "metadata_fixed": ""
+ },
+ {
+  "name": "II.6.11",
+  "formula": "1/(4*pi*epsilon)*p_d*cos(theta)/r**2",
+  "variables": [
+   "epsilon",
+   "p_d",
+   "theta",
+   "r"
+  ],
+  "tokens": [
+   "div",
+   "mul",
+   "x2",
+   "cos",
+   "x3",
+   "mul",
+   "mul",
+   "mul",
+   "INT+",
+   "4",
+   "pi",
+   "x1",
+   "pow",
+   "x4",
+   "INT+",
+   "2"
+  ],
+  "metadata_fixed": ""
+ },
+ {
+  "name": "II.6.15a",
+  "formula": "p_d/(4*pi*epsilon)*3*z/r**5*sqrt(x**2+y**2)",
+  "variables": [
+   "epsilon",
+   "p_d",
+   "r",
+   "x",
+   "y",
+   "z"
+  ],
+  "tokens": [
+   "div",
+   "mul",
+   "mul",
+   "mul",
+   "INT+",
+   "3",
+   "x2",
+   "x6",
+   "sqrt",
+   "add",
+   "pow",
+   "x4",
+   "INT+",
+   "2",
+   "pow",
+   "x5",
+   "INT+",
+   "2",
+   "mul",
+   "mul",
+   "mul",
+   "INT+",
+   "4",
+   "pi",
+   "x1",
+   "pow",
+   "x3",
+   "INT+",
+   "5"
+  ],
+  "metadata_fixed": ""
+ },
+ {
+  "name": "II.6.15b",
+  "formula": "p_d/(4*pi*epsilon)*3*cos(theta)*sin(theta)/r**3",
+  "variables": [
+   "epsilon",
+   "p_d",
+   "theta",
+   "r"
+  ],
+  "tokens": [
+   "div",
+   "mul",
+   "mul",
+   "mul",
+   "INT+",
+   "3",
+   "x2",
+   "sin",
+   "x3",
+   "cos",
+   "x3",
+   "mul",
+   "mul",
+   "mul",
+   "INT+",
+   "4",
+   "pi",
+   "x1",
+   "pow",
+   "x4",
+   "INT+",
+   "3"
+  ],
+  "metadata_fixed": ""
+ },
+ {
+  "name": "II.8.7",
+  "formula": "3/5*q**2/(4*pi*epsilon*d)",
+  "variables": [
+   "q",
+   "epsilon",
+   "d"
+  ],
+  "tokens": [
+   "div",
+   "mul",
+   "INT+",
+   "3",
+   "pow",
+   "x1",
+   "INT+",
+   "2",
+   "mul",
+   "mul",
+   "mul",
+   "INT+",
+   "2",
+   "0",
+   "pi",
+   "x2",
+   "x3"
+  ],
+  "metadata_fixed": ""
+ },
+ {
+  "name": "II.8.31",
+  "formula": "epsilon*Ef**2/2",
+  "variables": [
+   "epsilon",
+   "Ef"
+  ],
+  "tokens": [
+   "div",
+   "mul",
+   "x1",
+   "pow",
+   "x2",
+   "INT+",
+   "2",
+   "INT+",
+   "2"
+  ],
+  "metadata_fixed": ""
+ },
+ {
+  "name": "II.10.9",
+  "formula": "sigma_den/epsilon*1/(1+chi)",
+  "variables": [
+   "sigma_den",
+   "epsilon",
+   "chi"
+  ],
+  "tokens": [
+   "div",
+   "x1",
+   "mul",
+   "x2",
+   "add",
+   "x3",
+   "INT+",
+   "1"
+  ],
+  "metadata_fixed": ""
+ },
+ {
+  "name": "II.11.3",
+  "formula": "q*Ef/(m*(omega_0**2-omega**2))",
+  "variables": [
+   "q",
+   "Ef",
+   "m",
+   "omega_0",
+   "omega"
+  ],
+  "tokens": [
+   "div",
+   "mul",
+   "x1",
+   "x2",
+   "mul",
+   "x3",
+   "sub",
+   "pow",
+   "x4",
+   "INT+",
+   "2",
+   "pow",
+   "x5",
+   "INT+",
+   "2"
+  ],
+  "metadata_fixed": ""
+ },
+ {
+  "name": "II.11.17",
+  "formula": "n_0*(1+p_d*Ef*cos(theta)/(kb*T))",
+  "variables": [
+   "n_0",
+   "kb",
+   "T",
+   "theta",
+   "p_d",
+   "Ef"
+  ],
+  "tokens": [
+   "mul",
+   "x1",
+   "add",
+   "INT+",
+   "1",
+   "div",
+   "mul",
+   "mul",
+   "x5",
+   "x6",
+   "cos",
+   "x4",
+   "mul",
+   "x2",
+   "x3"
+  ],
+  "metadata_fixed": ""
+ },
+ {
+  "name": "II.11.20",
+  "formula": "n_rho*p_d**2*Ef/(3*kb*T)",
+  "variables": [
+   "n_rho",
+   "p_d",
+   "Ef",
+   "kb",
+   "T"
+  ],
+  "tokens": [
+   "div",
+   "mul",
+   "mul",
+   "x1",
+   "pow",
+   "x2",
+   "INT+",
+   "2",
+   "x3",
+   "mul",
+   "mul",
+   "INT+",
+   "3",
+   "x4",
+   "x5"
+  ],
+  "metadata_fixed": ""
+ },
+ {
+  "name": "II.11.27",
+  "formula": "n*alpha/(1-(n*alpha/3))*epsilon*Ef",
+  "variables": [
+   "n",
+   "alpha",
+   "epsilon",
+   "Ef"
+  ],
+  "tokens": [
+   "div",
+   "mul",
+   "mul",
+   "mul",
+   "x1",
+   "x2",
+   "x3",
+   "x4",
+   "sub",
+   "INT+",
+   "1",
+   "div",
+   "mul",
+   "x1",
+   "x2",
+   "INT+",
+   "3"
+  ],
+  "metadata_fixed": ""
+ },
+ {
+  "name": "II.11.28",
+  "formula": "1+n*alpha/(1-(n*alpha/3))",
+  "variables": [
+   "n",
+   "alpha"
+  ],
+  "tokens": [
+   "add",
+   "div",
+   "mul",
+   "x1",
+   "x2",
+   "sub",
+   "INT+",
+   "1",
+   "div",
+   "mul",
+   "x1",
+   "x2",
+   "INT+",
+   "3",
+   "INT+",
+   "1"
+  ],
+  "metadata_fixed": ""
+ },
+ {
+  "name": "II.13.17",
+  "formula": "1/(4*pi*epsilon*c**2)*2*I/r",
+  "variables": [
+   "epsilon",
+   "c",
+   "I",
+   "r"
+  ],
+  "tokens": [
+   "div",
+   "x3",
+   "mul",
+   "mul",
+   "mul",
+   "mul",
+   "INT+",
+   "2",
+   "pi",
+   "x1",
+   "pow",
+   "x2",
+   "INT+",
+   "2",
+   "x4"
+  ],
+  "metadata_fixed": ""
+ },
+ {
+  "name": "II.13.23",
+  "formula": "rho_c_0/sqrt(1-v**2/c**2)",
+  "variables": [
+   "rho_c_0",
+   "v",
+   "c"
+  ],
+  "tokens": [
+   "div",
+   "x1",
+   "sqrt",
+   "sub",
+   "INT+",
+   "1",
+   "div",
+   "pow",
+   "x2",
+   "INT+",
+   "2",
+   "pow",
+   "x3",
+   "INT+",
+   "2"
+  ],
+  "metadata_fixed": ""
+ },
+ {
+  "name": "II.13.34",
+  "formula": "rho_c_0*v/sqrt(1-v**2/c**2)",
+  "variables": [
+   "rho_c_0",
+   "v",
+   "c"
+  ],
+  "tokens": [
+   "div",
+   "mul",
+   "x1",
+   "x2",
+   "sqrt",
+   "sub",
+   "INT+",
+   "1",
+   "div",
+   "pow",
+   "x2",
+   "INT+",
+   "2",
+   "pow",
+   "x3",
+   "INT+",
+   "2"
+  ],
+  "metadata_fixed": ""
+ },
+ {
+  "name": "II.15.4",
+  "formula": "-mom*B*cos(theta)",
+  "variables": [
+   "mom",
+   "B",
+   "theta"
+  ],
+  "tokens": [
+   "neg",
+   "mul",
+   "mul",
+   "x1",
+   "x2",
+   "cos",
+   "x3"
+  ],
+  "metadata_fixed": ""
+ },
+ {
+  "name": "II.15.5",
+  "formula": "-p_d*Ef*cos(theta)",
+  "variables": [
+   "p_d",
+   "Ef",
+   "theta"
+  ],
+  "tokens": [
+   "neg",
+   "mul",
+   "mul",
+   "x1",
+   "x2",
+   "cos",
+   "x3"
+  ],
+  "metadata_fixed": ""
+ },
+ {
+  "name": "II.21.32",
+  "formula": "q/(4*pi*epsilon*r*(1-v/c))",
+  "variables": [
+   "q",
+   "epsilon",
+   "r",
+   "v",
+   "c"
+  ],
+  "tokens": [
+   "div",
+   "x1",
+   "mul",
+   "mul",
+   "mul",
+   "mul",
+   "INT+",
+   "4",
+   "pi",
+   "x2",
+   "x3",
+   "sub",
+   "INT+",
+   "1",
+   "div",
+   "x4",
+   "x5"
+  ],
+  "metadata_fixed": ""
+ },
+ {
+  "name": "II.24.17",
+  "formula": "sqrt(omega**2/c**2-pi**2/d**2)",
+  "variables": [
+   "omega",
+   "c",
+   "d"
+  ],
+  "tokens": [
+   "sqrt",
+   "sub",
+   "div",
+   "pow",
+   "x1",
+   "INT+",
+   "2",
+   "pow",
+   "x2",
+   "INT+",
+   "2",
+   "div",
+   "pow",
+   "pi",
+   "INT+",
+   "2",
+   "pow",
+   "x3",
+   "INT+",
+   "2"
+  ],
+  "metadata_fixed": ""
+ },
+ {
+  "name": "II.27.16",
+  "formula": "epsilon*c*Ef**2",
+  "variables": [
+   "epsilon",
+   "c",
+   "Ef"
+  ],
+  "tokens": [
+   "mul",
+   "mul",
+   "x1",
+   "x2",
+   "pow",
+   "x3",
+   "INT+",
+   "2"
+  ],
+  "metadata_fixed": ""
+ },
+ {
+  "name": "II.27.18",
+  "formula": "epsilon*Ef**2",
+  "variables": [
+   "epsilon",
+   "Ef"
+  ],
+  "tokens": [
+   "mul",
+   "x1",
+   "pow",
+   "x2",
+   "INT+",
+   "2"
+  ],
+  "metadata_fixed": ""
+ },
+ {
+  "name": "II.34.2a",
+  "formula": "q*v/(2*pi*r)",
+  "variables": [
+   "q",
+   "v",
+   "r"
+  ],
+  "tokens": [
+   "div",
+   "mul",
+   "x1",
+   "x2",
+   "mul",
+   "mul",
+   "INT+",
+   "2",
+   "pi",
+   "x3"
+  ],
+  "metadata_fixed": ""
+ },
+ {
+  "name": "II.34.2",
+  "formula": "q*v*r/2",
+  "variables": [
+   "q",
+   "v",
+   "r"
+  ],
+  "tokens": [
+   "div",
+   "mul",
+   "mul",
+   "x1",
+   "x2",
+   "x3",
+   "INT+",
+   "2"
+  ],
+  "metadata_fixed": ""
+ },
+ {
+  "name": "II.34.11",
+  "formula": "g_*q*B/(2*m)",
+  "variables": [
+   "g_",
+   "q",
+   "B",
+   "m"
+  ],
+  "tokens": [
+   "div",
+   "mul",
+   "mul",
+   "x1",
+   "x2",
+   "x3",
+   "mul",
+   "INT+",
+   "2",
+   "x4"
+  ],
+  "metadata_fixed": ""
+ },
+ {
+  "name": "II.34.29a",
+  "formula": "q*h/(4*pi*m)",
+  "variables": [
+   "q",
+   "h",
+   "m"
+  ],
+  "tokens": [
+   "div",
+   "mul",
+   "x1",
+   "x2",
+   "mul",
+   "mul",
+   "INT+",
+   "4",
+   "pi",
+   "x3"
+  ],
+  "metadata_fixed": ""
+ },
+ {
+  "name": "II.34.29b",
+  "formula": "g_*mom*B*Jz/(h/(2*pi))",
+  "variables": [
+   "g_",
+   "h",
+   "Jz",
+   "mom",
+   "B"
+  ],
+  "tokens": [
+   "div",
+   "mul",
+   "mul",
+   "mul",
+   "mul",
+   "mul",
+   "INT+",
+   "2",
+   "pi",
+   "x1",
+   "x3",
+   "x4",
+   "x5",
+   "x2"
+  ],
+  "metadata_fixed": ""
+ },
+ {
+  "name": "II.35.18",
+  "formula": "n_0/(exp(mom*B/(kb*T))+exp(-mom*B/(kb*T)))",
+  "variables": [
+   "n_0",
+   "kb",
+   "T",
+   "mom",
+   "B"
+  ],
+  "tokens": [
+   "div",
+   "x1",
+   "add",
+   "exp",
+   "div",
+   "mul",
+   "x4",
+   "x5",
+   "mul",
+   "x2",
+   "x3",
+   "exp",
+   "neg",
+   "div",
+   "mul",
+   "x4",
+   "x5",
+   "mul",
+   "x2",
+   "x3"
+  ],
+  "metadata_fixed": ""
+ },
+ {
+  "name": "II.35.21",
+  "formula": "n_rho*mom*tanh(mom*B/(kb*T))",
+  "variables": [
+   "n_rho",
+   "mom",
+   "B",
+   "kb",
+   "T"
+  ],
+  "tokens": [
+   "mul",
+   "mul",
+   "x1",
+   "x2",
+   "tanh",
+   "div",
+   "mul",
+   "x2",
+   "x3",
+   "mul",
+   "x4",
+   "x5"
+  ],
+  "metadata_fixed": ""
+ },
+ {
+  "name": "II.36.38",
+  "formula": "mom*H/(kb*T)+(mom*alpha)/(epsilon*c**2*kb*T)*M",
+  "variables": [
+   "mom",
+   "H",
+   "kb",
+   "T",
+   "alpha",
+   "epsilon",
+   "c",
+   "M"
+  ],
+  "tokens": [
+   "add",
+   "div",
+   "mul",
+   "x1",
+   "x2",
+   "mul",
+   "x3",
+   "x4",
+   "div",
+   "mul",
+   "mul",
+   "x1",
+   "x5",
+   "x8",
+   "mul",
+   "mul",
+   "mul",
+   "x3",
+   "x4",
+   "x6",
+   "pow",
+   "x7",
+   "INT+",
+   "2"
+  ],
+  "metadata_fixed": ""
+ },
+ {
+  "name": "II.37.1",
+  "formula": "mom*(1+chi)*B",
+  "variables": [
+   "mom",
+   "B",
+   "chi"
+  ],
+  "tokens": [
+   "mul",
+   "mul",
+   "x1",
+   "x2",
+   "add",
+   "x3",
+   "INT+",
+   "1"
+  ],
+  "metadata_fixed": "listed 6 variables ['mom', 'B', 'chi'], formula uses ['B', 'chi', 'mom']"
+ },
+ {
+  "name": "II.38.3",
+  "formula": "Y*A*x/d",
+  "variables": [
+   "Y",
+   "A",
+   "d",
+   "x"
+  ],
+  "tokens": [
+   "div",
+   "mul",
+   "mul",
+   "x1",
+   "x2",
+   "x4",
+   "x3"
+  ],
+  "metadata_fixed": ""
+ },
+ {
+  "name": "II.38.14",
+  "formula": "Y/(2*(1+sigma))",
+  "variables": [
+   "Y",
+   "sigma"
+  ],
+  "tokens": [
+   "div",
+   "x1",
+   "add",
+   "mul",
+   "INT+",
+   "2",
+   "x2",
+   "INT+",
+   "2"
+  ],
+  "metadata_fixed": ""
+ },
+ {
+  "name": "III.4.32",
+  "formula": "1/(exp((h/(2*pi))*omega/(kb*T))-1)",
+  "variables": [
+   "h",
+   "omega",
+   "kb",
+   "T"
+  ],
+  "tokens": [
+   "div",
+   "INT+",
+   "1",
+   "sub",
+   "exp",
+   "div",
+   "mul",
+   "x1",
+   "x2",
+   "mul",
+   "mul",
+   "mul",
+   "INT+",
+   "2",
+   "pi",
+   "x3",
+   "x4",
+   "INT+",
+   "1"
+  ],
+  "metadata_fixed": ""
+ },
+ {
+  "name": "III.4.33",
+  "formula": "(h/(2*pi))*omega/(exp((h/(2*pi))*omega/(kb*T))-1)",
+  "variables": [
+   "h",
+   "omega",
+   "kb",
+   "T"
+  ],
+  "tokens": [
+   "div",
+   "mul",
+   "x1",
+   "x2",
+   "mul",
+   "mul",
+   "INT+",
+   "2",
+   "pi",
+   "sub",
+   "exp",
+   "div",
+   "mul",
+   "x1",
+   "x2",
+   "mul",
+   "mul",
+   "mul",
+   "INT+",
+   "2",
+   "pi",
+   "x3",
+   "x4",
+   "INT+",
+   "1"
+  ],
+  "metadata_fixed": ""
+ },
+ {
+  "name": "III.7.38",
+  "formula": "2*mom*B/(h/(2*pi))",
+  "variables": [
+   "mom",
+   "B",
+   "h"
+  ],
+  "tokens": [
+   "div",
+   "mul",
+   "mul",
+   "mul",
+   "INT+",
+   "4",
+   "pi",
+   "x1",
+   "x2",
+   "x3"
+  ],
+  "metadata_fixed": ""
+ },
+ {
+  "name": "III.8.54",
+  "formula": "sin(E_n*t/(h/(2*pi)))**2",
+  "variables": [
+   "E_n",
+   "t",
+   "h"
+  ],
+  "tokens": [
+   "pow",
+   "sin",
+   "div",
+   "mul",
+   "mul",
+   "mul",
+   "INT+",
+   "2",
+   "pi",
+   "x1",
+   "x2",
+   "x3",
+   "INT+",
+   "2"
+  ],
+  "metadata_fixed": ""
+ },
+ {
+  "name": "III.9.52",
+  "formula": "(p_d*Ef*t/(h/(2*pi)))*sin((omega-omega_0)*t/2)**2/((omega-omega_0)*t/2)**2",
+  "variables": [
+   "p_d",
+   "Ef",
+   "t",
+   "h",
+   "omega",
+   "omega_0"
+  ],
+  "tokens": [
+   "div",
+   "mul",
+   "mul",
+   "mul",
+   "mul",
+   "INT+",
+   "8",
+   "pi",
+   "x1",
+   "x2",
+   "pow",
+   "sin",
+   "div",
+   "mul",
+   "x3",
+   "sub",
+   "x5",
+   "x6",
+   "INT+",
+   "2",
+   "INT+",
+   "2",
+   "mul",
+   "mul",
+   "x3",
+   "x4",
+   "pow",
+   "sub",
+   "x5",
+   "x6",
+   "INT+",
+   "2"
+  ],
+  "metadata_fixed": ""
+ },
+ {
+  "name": "III.10.19",
+  "formula": "mom*sqrt(Bx**2+By**2+Bz**2)",
+  "variables": [
+   "mom",
+   "Bx",
+   "By",
+   "Bz"
+  ],
+  "tokens": [
+   "mul",
+   "x1",
+   "sqrt",
+   "add",
+   "add",
+   "pow",
+   "x2",
+   "INT+",
+   "2",
+   "pow",
+   "x3",
+   "INT+",
+   "2",
+   "pow",
+   "x4",
+   "INT+",
+   "2"
+  ],
+  "metadata_fixed": "listed 3 variables ['mom', 'Bx', 'By'], formula uses ['Bx', 'By', 'Bz', 'mom']"
+ },
+ {
+  "name": "III.12.43",
+  "formula": "n*(h/(2*pi))",
+  "variables": [
+   "n",
+   "h"
+  ],
+  "tokens": [
+   "div",
+   "mul",
+   "x1",
+   "x2",
+   "mul",
+   "INT+",
+   "2",
+   "pi"
+  ],
+  "metadata_fixed": ""
+ },
+ {
+  "name": "III.13.18",
+  "formula": "2*E_n*d**2*k/(h/(2*pi))",
+  "variables": [
+   "E_n",
+   "d",
+   "k",
+   "h"
+  ],
+  "tokens": [
+   "div",
+   "mul",
+   "mul",
+   "mul",
+   "mul",
+   "INT+",
+   "4",
+   "pi",
+   "x1",
+   "pow",
+   "x2",
+   "INT+",
+   "2",
+   "x3",
+   "x4"
+  ],
+  "metadata_fixed": ""
+ },
+ {
+  "name": "III.14.14",
+  "formula": "I_0*(exp(q*Volt/(kb*T))-1)",
+  "variables": [
+   "I_0",
+   "q",
+   "Volt",
+   "kb",
+   "T"
+  ],
+  "tokens": [
+   "mul",
+   "x1",
+   "sub",
+   "exp",
+   "div",
+   "mul",
+   "x2",
+   "x3",
+   "mul",
+   "x4",
+   "x5",
+   "INT+",
+   "1"
+  ],
+  "metadata_fixed": ""
+ },
+ {
+  "name": "III.15.12",
+  "formula": "2*U*(1-cos(k*d))",
+  "variables": [
+   "U",
+   "k",
+   "d"
+  ],
+  "tokens": [
+   "mul",
+   "mul",
+   "INT+",
+   "2",
+   "x1",
+   "sub",
+   "INT+",
+   "1",
+   "cos",
+   "mul",
+   "x2",
+   "x3"
+  ],
+  "metadata_fixed": ""
+ },
+ {
+  "name": "III.15.14",
+  "formula": "(h/(2*pi))**2/(2*E_n*d**2)",
+  "variables": [
+   "h",
+   "E_n",
+   "d"
+  ],
+  "tokens": [
+   "div",
+   "pow",
+   "x1",
+   "INT+",
+   "2",
+   "mul",
+   "mul",
+   "mul",
+   "INT+",
+   "8",
+   "pow",
+   "pi",
+   "INT+",
+   "2",
+   "x2",
+   "pow",
+   "x3",
+   "INT+",
+   "2"
+  ],
+  "metadata_fixed": ""
+ },
+ {
+  "name": "III.15.27",
+  "formula": "2*pi*alpha/(n*d)",
+  "variables": [
+   "alpha",
+   "n",
+   "d"
+  ],
+  "tokens": [
+   "div",
+   "mul",
+   "mul",
+   "INT+",
+   "2",
+   "pi",
+   "x1",
+   "mul",
+   "x2",
+   "x3"
+  ],
+  "metadata_fixed": ""
+ },
+ {
+  "name": "III.17.37",
+  "formula": "beta*(1+alpha*cos(theta))",
+  "variables": [
+   "beta",
+   "alpha",
+   "theta"
+  ],
+  "tokens": [
+   "mul",
+   "x1",
+   "add",
+   "mul",
+   "x2",
+   "cos",
+   "x3",
+   "INT+",
+   "1"
+  ],
+  "metadata_fixed": ""
+ },
+ {
+  "name": "III.19.51",
+  "formula": "-m*q**4/(2*(4*pi*epsilon)**2*(h/(2*pi))**2)*(1/n**2)",
+  "variables": [
+   "m",
+   "q",
+   "h",
+   "n",
+   "epsilon"
+  ],
+  "tokens": [
+   "neg",
+   "div",
+   "mul",
+   "x1",
+   "pow",
+   "x2",
+   "INT+",
+   "4",
+   "mul",
+   "mul",
+   "mul",
+   "INT+",
+   "8",
+   "pow",
+   "x3",
+   "INT+",
+   "2",
+   "pow",
+   "x4",
+   "INT+",
+   "2",
+   "pow",
+   "x5",
+   "INT+",
+   "2"
+  ],
+  "metadata_fixed": "listed 4 variables ['m', 'q', 'h', 'n'], formula uses ['epsilon', 'h', 'm', 'n', 'q']"
+ },
+ {
+  "name": "III.21.20",
+  "formula": "-rho_c_0*q*A_vec/m",
+  "variables": [
+   "rho_c_0",
+   "q",
+   "A_vec",
+   "m"
+  ],
+  "tokens": [
+   "neg",
+   "div",
+   "mul",
+   "mul",
+   "x1",
+   "x2",
+   "x3",
+   "x4"
+  ],
+  "metadata_fixed": ""
+ }
+]

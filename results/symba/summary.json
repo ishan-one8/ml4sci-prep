@@ -1,0 +1,262 @@
+{
+  "all": {
+    "gp": {
+      "exact": [
+        20,
+        16,
+        19
+      ],
+      "functional": [
+        50,
+        46,
+        46
+      ],
+      "n": 100,
+      "seeds": 3,
+      "median_evaluations_exact": 2387.0
+    },
+    "gp+rand20": {
+      "exact": [
+        33,
+        25,
+        26
+      ],
+      "functional": [
+        65,
+        64,
+        61
+      ],
+      "n": 100,
+      "seeds": 3,
+      "median_evaluations_exact": 1888.5
+    },
+    "gp+nn2": {
+      "exact": [
+        46,
+        50,
+        48
+      ],
+      "functional": [
+        71,
+        78,
+        74
+      ],
+      "n": 100,
+      "seeds": 3,
+      "median_evaluations_exact": 744.0
+    },
+    "gp+nn20": {
+      "exact": [
+        49,
+        48,
+        47
+      ],
+      "functional": [
+        74,
+        79,
+        71
+      ],
+      "n": 100,
+      "seeds": 3,
+      "median_evaluations_exact": 744.0
+    },
+    "nn": {
+      "exact": [
+        38,
+        38,
+        38
+      ],
+      "functional": [
+        48,
+        46,
+        48
+      ],
+      "n": 100,
+      "seeds": 3,
+      "median_evaluations_exact": 221.0
+    }
+  },
+  "legacy10": {
+    "gp": {
+      "exact": [
+        5,
+        3,
+        3
+      ],
+      "functional": [
+        8,
+        6,
+        4
+      ],
+      "n": 10,
+      "seeds": 3,
+      "median_evaluations_exact": 2026.0
+    },
+    "gp+rand20": {
+      "exact": [
+        7,
+        5,
+        5
+      ],
+      "functional": [
+        8,
+        7,
+        7
+      ],
+      "n": 10,
+      "seeds": 3,
+      "median_evaluations_exact": 756.0
+    },
+    "gp+nn2": {
+      "exact": [
+        7,
+        8,
+        7
+      ],
+      "functional": [
+        8,
+        9,
+        9
+      ],
+      "n": 10,
+      "seeds": 3,
+      "median_evaluations_exact": 670.5
+    },
+    "gp+nn20": {
+      "exact": [
+        8,
+        8,
+        7
+      ],
+      "functional": [
+        9,
+        9,
+        8
+      ],
+      "n": 10,
+      "seeds": 3,
+      "median_evaluations_exact": 671.0
+    },
+    "nn": {
+      "exact": [
+        7,
+        7,
+        7
+      ],
+      "functional": [
+        7,
+        7,
+        7
+      ],
+      "n": 10,
+      "seeds": 3,
+      "median_evaluations_exact": 170.0
+    }
+  },
+  "paired_tests": [
+    {
+      "a": "gp+nn20",
+      "b": "gp",
+      "metric": "exact",
+      "mean_diff_equations": 29.666666666666664,
+      "ci95": [
+        22.333333333333332,
+        37.0
+      ],
+      "a_better": 44,
+      "b_better": 0,
+      "p_wilcoxon": 4.101216471366457e-09
+    },
+    {
+      "a": "gp+nn20",
+      "b": "gp",
+      "metric": "functional",
+      "mean_diff_equations": 27.333333333333336,
+      "ci95": [
+        20.666666666666668,
+        34.0
+      ],
+      "a_better": 50,
+      "b_better": 2,
+      "p_wilcoxon": 7.697979596264579e-10
+    },
+    {
+      "a": "gp+nn2",
+      "b": "gp",
+      "metric": "exact",
+      "mean_diff_equations": 29.666666666666664,
+      "ci95": [
+        22.333333333333332,
+        37.0
+      ],
+      "a_better": 43,
+      "b_better": 0,
+      "p_wilcoxon": 6.2197867844249214e-09
+    },
+    {
+      "a": "gp+nn2",
+      "b": "gp",
+      "metric": "functional",
+      "mean_diff_equations": 27.0,
+      "ci95": [
+        20.333333333333332,
+        33.666666666666664
+      ],
+      "a_better": 49,
+      "b_better": 3,
+      "p_wilcoxon": 1.389147452864006e-09
+    },
+    {
+      "a": "gp+nn20",
+      "b": "gp+rand20",
+      "metric": "exact",
+      "mean_diff_equations": 20.0,
+      "ci95": [
+        13.666666666666666,
+        26.333333333333332
+      ],
+      "a_better": 34,
+      "b_better": 1,
+      "p_wilcoxon": 2.933479382596708e-07
+    },
+    {
+      "a": "gp+nn20",
+      "b": "gp+rand20",
+      "metric": "functional",
+      "mean_diff_equations": 11.333333333333334,
+      "ci95": [
+        5.0,
+        17.666666666666664
+      ],
+      "a_better": 28,
+      "b_better": 7,
+      "p_wilcoxon": 0.001137241457904095
+    },
+    {
+      "a": "gp+rand20",
+      "b": "gp",
+      "metric": "exact",
+      "mean_diff_equations": 9.666666666666666,
+      "ci95": [
+        5.0,
+        14.666666666666666
+      ],
+      "a_better": 21,
+      "b_better": 3,
+      "p_wilcoxon": 0.00020003293091044164
+    },
+    {
+      "a": "gp+rand20",
+      "b": "gp",
+      "metric": "functional",
+      "mean_diff_equations": 15.999999999999998,
+      "ci95": [
+        9.999999999999998,
+        22.333333333333332
+      ],
+      "a_better": 38,
+      "b_better": 8,
+      "p_wilcoxon": 6.359780484667579e-06
+    }
+  ]
+}

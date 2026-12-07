@@ -8,6 +8,7 @@ Each task is a self-contained Jupyter notebook that explains the approach, train
 | DeepLense, Common Test I: multi-class classification of strong lensing images | [deeplense_common_test_1.ipynb](notebooks/deeplense_common_test_1.ipynb) | **macro AUC 0.9952**, accuracy 96.7% on the held-out set |
 | SYMBA, Common Task 1.1: tokenize the AI Feynman equations | [symba_test_2_6.ipynb](notebooks/symba_test_2_6.ipynb), [feynman_tokenizer.py](symba/feynman_tokenizer.py) | 100/100 equations round-trip exactly, 32-token vocabulary |
 | SYMBA, Specific Test 2.6: transformer-seeded genetic programming | [symba_test_2_6.ipynb](notebooks/symba_test_2_6.ipynb), [symba/](symba/) | exact recovery **48/100 vs 18/100** for plain GP (p < 1e-8), 28/100 for a random-seed control |
+| E2E, Specific Task 2h: linear attention ViT, pretrained, for mass regression and classification | [e2e_test_2h.ipynb](notebooks/e2e_test_2h.ipynb), [e2e/](e2e/) | fine-tuned: **AUC 0.963, mass MAE 16.7 GeV** vs 0.956 and 18.1 GeV from scratch; with 25% of the labels it matches scratch trained on all of them (AUC 0.957 vs 0.956) |
 
 ---
 
@@ -202,4 +203,137 @@ python symba/sample_candidates.py --csv $CSV                     # ~5 min
 python symba/run_benchmark.py --csv $CSV --procs 9               # 1,500 runs, resumable
 python symba/summarize.py                                        # tables and figures
 cd symba && python -m pytest -q                                  # 26 tests
+```
+
+---
+
+## E2E Specific Task 2h: linear attention vision transformers for mass regression and classification
+
+Train a linear-scale attention vision transformer on jet images, fine-tune it with a low learning rate for classification (with a mass-regression head as well), and compare it with the same model trained from scratch. 80% of the labelled jets are for training and 20% for testing.
+
+### Data ([data.py](e2e/data.py))
+
+- **Unlabelled:** 60,000 jets (125 × 125 pixels, 8 channels), used for pretraining. **Labelled:** 10,000 jets with the class `Y`, balanced (48.8% `Y = 1`).
+- **Mass target.** The CERNBox labelled file has no mass. Its NERSC copy, `Dataset_Specific_labelled_full_only_for_2i.h5` (the file the task names for fine-tuning), also holds the jet mass `m` and `pT`. Its jets and labels are byte-identical, so `m` comes from it. `Y = 1` jets have a median mass of 180 GeV and `Y = 0` jets 103 GeV.
+- **Lossless cache.** Every pixel is an integer from 0 to 255 stored as float32, so the images are cached as uint8, checked chunk by chunk. 98.8% of pixels are zero.
+- **No leakage.** Each jet is hashed. The 10,000 labelled jets are all distinct. Unlabelled jets that also appear in the labelled file are removed from pretraining.
+- **Splits.** A stratified 20% test split (2,000 jets). 10% of the remaining 8,000 is a validation split (800), leaving 7,200 for training. Nested subsets of 25% (1,800) and 10% (720) of the training jets measure label efficiency.
+- **Every choice is made on the validation split:** the checkpoint, and which seed's weights are released. Each model sees the test split once, at the end of its run.
+
+### Model ([model.py](e2e/model.py))
+
+An isotropic **L²ViT** (Zheng et al., 2025): 5 × 5 patches give 625 tokens, width 128, 6 blocks, 4 heads, 1.28M parameters.
+
+- **Linear global attention (LGA).** φ(Q)(φ(K)ᵀV) / (φ(Q)Σφ(K)) with φ = ReLU. Multiplying φ(K)ᵀV first gives a d × d matrix, so the cost is linear in the number of tokens. The denominator is computed in fp32 and clamped at 1, so empty tokens are safe.
+- **Local window attention (LWA).** Softmax attention inside 5 × 5 token windows. LWA and LGA blocks alternate: LWA keeps local detail sharp, LGA gives global context.
+- **Local concentration module (LCM).** Two 7 × 7 depthwise convolutions around GELU and BatchNorm, after every LGA block. It concentrates the spread-out linear attention.
+- **Position encoding.** A 3 × 3 depthwise convolution at the start of every block (CPE), so there is no fixed-size position table.
+- **Heads.** Mean-pooled tokens feed a classification head (one logit) and a mass-regression head (MLP). The mass is standardised with the training subset's mean and standard deviation. The loss is BCE + Huber.
+- **Control: Softmax ViT.** The same scaffold with global softmax attention in every block and no LCM (1.24M parameters).
+
+**BatchNorm on sparse images.** In the first run the validation AUC was 0.93 but the accuracy swung between 0.49 and 0.88 from one evaluation to the next. The cause was the LCM's BatchNorm: on images that are 98.8% empty, some of its channels have a running variance near 4e-4, so a small lag in the running mean is amplified about 50 times at evaluation. With batch statistics the accuracy was a steady 0.87. Two fixes were tried:
+- LayerNorm in place of BatchNorm removed the swing but learned several times more slowly;
+- **precise BatchNorm** (Wu & Johnson, 2021) keeps the paper's BatchNorm and recomputes its statistics on 2,560 fixed training jets before every evaluation. This is the fix used.
+
+### Cost against tokens ([benchmark_cost.py](e2e/benchmark_cost.py))
+
+Two blocks, forward and backward, at the model's width (batch 16, Apple M5 GPU, 16 GB):
+
+| Tokens | 625 | 1,225 | 2,025 | 3,025 | 4,225 |
+|---|---|---|---|---|---|
+| L²ViT (ms per jet) | 2.7 | 5.0 | 7.8 | 12.0 | 17.8 |
+| Softmax ViT (ms per jet) | 3.4 | 12.0 | 28.6 | 6,121 (swapping) | out of memory |
+
+At this dataset's 625 tokens the two cost about the same. Finer patches, which keep more substructure, are affordable only with linear attention.
+
+![Cost against tokens](results/e2e/cost.png)
+
+### Pretraining ([pretrain.py](e2e/pretrain.py))
+
+- **Masked image modelling (SimMIM style).** Hidden patches are replaced by a learned mask token inside the token grid, so window attention and the convolutions still see a full image. A linear decoder predicts a target for each hidden patch, and the loss covers hidden patches only.
+- **Energy-aware masking.** Uniform masking would mostly ask the model to predict empty pixels. Instead, each patch with any deposit is hidden with probability 0.6 and each empty patch with probability 0.1 (about 220 of 625 patches per jet).
+- **Two pretext targets**, each trained for 12 epochs on 59,000 unlabelled jets (5,531 steps, about 100 minutes):
+  - **v1, pixels:** the 5 × 5 × 8 pixels of each hidden patch, L1 loss.
+  - **v2, patch energy:** log(1 + energy) summed over each hidden patch, per channel, so 8 numbers per patch, MSE loss.
+
+**Why v1 failed, and how v2 was chosen.** Fine-tuning from v1 did not beat training from scratch at any label fraction (table below). Reading the pretraining loss against predictors that ignore the context ([mim_baselines.py](e2e/mim_baselines.py), on the same 1,000 held-out jets) shows why:
+
+| Held-out loss on hidden patches | v1 (L1, pixels) | v2 (MSE, patch energy) |
+|---|---|---|
+| Predict zero everywhere | 0.0114 | 0.144 |
+| Constant per channel | – | 0.118 |
+| Mean of the visible neighbouring patches | – | 0.103 |
+| **Trained encoder, after 12 epochs** | **0.0104** | **0.0762** |
+
+An occupied patch holds about 5 hits in its 200 pixels. For an L1 loss the best guess for a pixel that is more likely empty than not is zero, so predicting empty patches everywhere is almost optimal: v1 first gets below that line after 7 epochs and ends only 9% below it. The large fall in its loss curve was mostly the model learning to output zeros. The patch energy is dense, and it is the energy flow the mass is computed from. A simple average of the visible neighbours already beats a constant, so the context holds information to learn, and v2 ends 26% below that average.
+
+v2 was designed after the v1 results were known. Its target was chosen from this diagnostic on unlabelled jets alone, then run once with every other setting unchanged (same masking, schedule, fine-tuning recipe and seeds), so no choice was tuned on the test split.
+
+![Pretraining against trivial predictors](results/e2e/pretrain.png)
+
+### Fine-tuning against training from scratch ([finetune.py](e2e/finetune.py))
+
+- **Shared setup.** Both runs use the same architecture, training jets, batches and augmentation (random flips in η and φ). Optimiser: AdamW (weight decay 0.05), cosine schedule with 5% warm-up, about 30 epochs (at least 450 steps). The checkpoint with the lowest validation loss is kept. 3 seeds each.
+- **Scratch.** Random weights, learning rate 1e-3.
+- **Fine-tuned.** The pretrained backbone (v1 or v2) trains with a low learning rate, 1e-4; the new heads use 1e-3.
+
+### Results
+
+Mean ± standard deviation over 3 seeds, on the 2,000-jet test split. Mass resolution is half the width of the central 68% of (predicted − true) / true.
+
+| Model | Labels | Accuracy | ROC AUC | Mass MAE (GeV) | Mass resolution | Mass R² |
+|---|---|---|---|---|---|---|
+| L²ViT, from scratch | 100% | 0.888 ± 0.004 | 0.9562 ± 0.0025 | 18.06 ± 0.17 | 0.156 ± 0.003 | 0.725 ± 0.007 |
+| Softmax ViT, from scratch | 100% | 0.888 ± 0.004 | 0.9566 ± 0.0014 | 19.02 ± 0.40 | 0.164 ± 0.003 | 0.694 ± 0.016 |
+| L²ViT, pretrained (v1: pixels) + fine-tuned | 100% | 0.887 ± 0.006 | 0.9539 ± 0.0016 | 18.51 ± 0.64 | 0.162 ± 0.006 | 0.717 ± 0.024 |
+| **L²ViT, pretrained (v2: patch energy) + fine-tuned** | 100% | **0.903 ± 0.004** | **0.9633 ± 0.0013** | **16.66 ± 0.50** | **0.142 ± 0.002** | **0.769 ± 0.018** |
+| L²ViT, from scratch | 25% | 0.876 ± 0.004 | 0.9440 ± 0.0012 | 20.60 ± 0.18 | 0.181 ± 0.004 | 0.654 ± 0.011 |
+| L²ViT, pretrained (v1) + fine-tuned | 25% | 0.870 ± 0.008 | 0.9407 ± 0.0033 | 21.41 ± 0.32 | 0.184 ± 0.005 | 0.632 ± 0.006 |
+| **L²ViT, pretrained (v2) + fine-tuned** | 25% | **0.895 ± 0.004** | **0.9567 ± 0.0024** | **18.70 ± 0.24** | **0.160 ± 0.003** | **0.713 ± 0.010** |
+| L²ViT, from scratch | 10% | 0.859 ± 0.003 | 0.9270 ± 0.0026 | 22.15 ± 0.38 | 0.195 ± 0.008 | 0.606 ± 0.007 |
+| L²ViT, pretrained (v1) + fine-tuned | 10% | 0.856 ± 0.009 | 0.9287 ± 0.0057 | 22.11 ± 0.32 | 0.194 ± 0.005 | 0.605 ± 0.009 |
+| **L²ViT, pretrained (v2) + fine-tuned** | 10% | **0.876 ± 0.003** | **0.9436 ± 0.0007** | **20.82 ± 0.13** | **0.181 ± 0.003** | **0.643 ± 0.004** |
+
+![Label efficiency](results/e2e/label_efficiency.png)
+
+![ROC and mass response](results/e2e/roc_mass.png)
+
+### What the results show
+
+- **Pretraining with the right target helps at every label fraction.** With all labels, fine-tuning from v2 lowers the mass MAE from 18.06 to 16.66 GeV (8%), sharpens the resolution from 0.156 to 0.142, and raises the AUC from 0.956 to 0.963. At every fraction, each of the three v2 seeds beats each of the three scratch seeds on both AUC and mass MAE.
+- **It saves labels.** With 25% of the labels (1,800 jets), v2 matches the scratch model trained on all 7,200 in AUC (0.957 against 0.956) and accuracy (0.895 against 0.888), and comes within 0.7 GeV of it on mass. With 10% (720 jets) it scores about what scratch does with 25%.
+- **The pretext target decides whether pretraining helps.** v1 used the same data, architecture, masking and schedule and gave nothing. A loss curve that falls steeply is not evidence of learning on images this sparse; it has to be read against a predictor that ignores the context.
+- **Linear against softmax attention.** From scratch, L²ViT and the softmax ViT classify equally well (AUC 0.956 and 0.957), and L²ViT regresses the mass better (18.06 against 19.02 GeV). At 625 tokens they cost about the same; at 2,025 tokens L²ViT is 3.7 times faster, and from 3,025 tokens softmax attention does not fit in 16 GB.
+- **Where the mass is hard.** Every model over-predicts light jets (+12 to +19% at 75 GeV) and under-predicts heavy ones (−8 to −11% at 210 GeV), the usual pull towards the mean of the training masses. The resolution is worst near 130 GeV, where the two classes overlap; v2 narrows it (0.17 against 0.21 from scratch, seed 0).
+
+### Limitations and next steps
+
+- Three seeds per setting and one pretraining run per target. The gaps reported are several times the seed spread, but the pretraining itself was not repeated with other seeds.
+- The fine-tuning recipe (backbone learning rate 1e-4, 30 epochs) was fixed in advance and not tuned for v2. Layer-wise learning-rate decay or a longer schedule may help further.
+- The mass response is biased towards the mean. A calibration fitted on the validation split, or a loss that weights the mass range evenly, would address it.
+- **Next:** use the cost advantage of linear attention for finer patches (2,025 or more tokens) that keep more jet substructure; combine the energy target with a hit-occupancy target; pretrain longer and on more unlabelled jets; check the released weights on the independent sample.
+
+### Weights and an independent sample
+
+- **Released weights.** [`weights/`](weights) holds, for each model trained on all labels, the seed with the lowest validation loss: `l2vit_finetune-v2.pt` (the main model), `l2vit_finetune.pt` (v1), `l2vit_scratch.pt` and `softmax_scratch.pt`. Each checkpoint carries the mass normalisation, so predictions come out in GeV. The two pretrained backbones are `pretrained_backbone_v2.pt` and `pretrained_backbone.pt`.
+- **Running them on new data.** [`predict.py`](e2e/predict.py) runs them on any HDF5 file with a `jet` array. If the file also holds `Y` and `m`, it prints the metrics:
+
+```bash
+python e2e/predict.py --weights weights/l2vit_finetune-v2.pt --h5 independent_sample.h5
+```
+
+The notebook re-evaluates the released weights on the test split and compares them with the numbers each training run recorded.
+
+### Reproduce
+
+```bash
+.venv/bin/pip install -r requirements.txt
+# Dataset_Specific_Unlabelled.h5 and Dataset_Specific_labelled.h5 in ~/ml4sci-data/e2e
+python e2e/data.py                    # caches, checks, splits (m and pT are read from the NERSC copy)
+bash e2e/run_all.sh                   # v1 pretraining and 21 runs, resumable
+bash e2e/run_v2.sh                    # v2 pretraining and its 9 runs (about 13 h in all on an Apple M5 GPU)
+python e2e/mim_baselines.py           # trivial predictors for the pretraining losses
+python e2e/benchmark_cost.py          # cost against tokens
+python tools/build_e2e.py && cd notebooks && ../.venv/bin/jupyter nbconvert --to notebook --execute --inplace e2e_test_2h.ipynb
+cd e2e && python -m pytest -q         # 14 tests
 ```

@@ -1,0 +1,1 @@
+{"data": "~/ml4sci-data/e2e", "arch": "l2vit", "epochs": "12", "batch": "128", "lr": "0.0005", "p_signal": "0.6", "p_empty": "0.1", "seed": "0", "n_val": "1000", "out": "results/e2e/pretrain", "steps": 5531}

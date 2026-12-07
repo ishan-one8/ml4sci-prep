@@ -1,0 +1,86 @@
+[
+  {
+    "model": "L2ViT (LWA + LGA)",
+    "grid": 15,
+    "tokens": 225,
+    "ms_per_image": 1.5384137630462646,
+    "extra_mb": 41.453125
+  },
+  {
+    "model": "Softmax ViT",
+    "grid": 15,
+    "tokens": 225,
+    "ms_per_image": 1.1015623807907104,
+    "extra_mb": 15.359375
+  },
+  {
+    "model": "L2ViT (LWA + LGA)",
+    "grid": 25,
+    "tokens": 625,
+    "ms_per_image": 2.6843011379241943,
+    "extra_mb": 217.265625
+  },
+  {
+    "model": "Softmax ViT",
+    "grid": 25,
+    "tokens": 625,
+    "ms_per_image": 3.4285247325897217,
+    "extra_mb": 20.046875
+  },
+  {
+    "model": "L2ViT (LWA + LGA)",
+    "grid": 35,
+    "tokens": 1225,
+    "ms_per_image": 4.967862367630005,
+    "extra_mb": 49.0
+  },
+  {
+    "model": "Softmax ViT",
+    "grid": 35,
+    "tokens": 1225,
+    "ms_per_image": 11.972400546073914,
+    "extra_mb": 2087.09375
+  },
+  {
+    "model": "L2ViT (LWA + LGA)",
+    "grid": 45,
+    "tokens": 2025,
+    "ms_per_image": 7.788386940956116,
+    "extra_mb": 80.640625
+  },
+  {
+    "model": "Softmax ViT",
+    "grid": 45,
+    "tokens": 2025,
+    "ms_per_image": 28.636327385902405,
+    "extra_mb": 5120.484375
+  },
+  {
+    "model": "L2ViT (LWA + LGA)",
+    "grid": 55,
+    "tokens": 3025,
+    "ms_per_image": 12.045624852180481,
+    "extra_mb": 1144.1875
+  },
+  {
+    "model": "Softmax ViT",
+    "grid": 55,
+    "tokens": 3025,
+    "ms_per_image": 6121.105074882507,
+    "extra_mb": 12416.21875
+  },
+  {
+    "model": "L2ViT (LWA + LGA)",
+    "grid": 65,
+    "tokens": 4225,
+    "ms_per_image": 17.804700136184692,
+    "extra_mb": 167.65625
+  },
+  {
+    "model": "Softmax ViT",
+    "grid": 65,
+    "tokens": 4225,
+    "ms_per_image": null,
+    "extra_mb": null
+  }
+]

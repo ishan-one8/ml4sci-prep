@@ -1,0 +1,14 @@
+{
+  "labelled": 10000,
+  "labelled_unique": 10000,
+  "split_sizes": {
+    "test": 2000,
+    "val": 800,
+    "train": 7200,
+    "train_10": 720,
+    "train_25": 1800
+  },
+  "unlabelled": 60000,
+  "unlabelled_unique": 60000,
+  "unlabelled_also_in_labelled": 0
+}

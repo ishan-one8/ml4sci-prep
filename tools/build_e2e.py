@@ -287,7 +287,7 @@ for f in sorted(W.glob("*.pt")):
     if f.name.startswith("pretrained_backbone"):
         continue
     model, mu, sd = load(f, device)
-    p, mass = predict(model, mu, sd, jets, device)
+    p, mass = predict([(model, mu, sd)], jets, device)
     mm = mass_metrics(mass, t["m"][test])
     meta = json.loads(f.with_suffix(".json").read_text())
     print(f"{f.name:22s} acc {((p > 0.5) == t['Y'][test]).mean():.4f}  AUC {roc_auc_score(t['Y'][test], p):.4f}  "
@@ -296,7 +296,44 @@ for f in sorted(W.glob("*.pt")):
 """)
 
 md(r"""
-## 7. Discussion
+## 7. Is the gain real? Test-set uncertainty and baselines
+
+The ± above is the spread over seeds. The test split itself is a sample of 2,000 jets, which adds its own error.
+`e2e/stats.py` measures it from the saved predictions with a **paired bootstrap** (10,000 resamples of the test
+jets, every model scored on the same resample), and compares the 3-seed ensembles with **DeLong's test**.
+
+It also asks whether the mass head does more than the obvious shortcut: say the class, then that class's median
+training mass.
+""")
+
+code(r"""
+display(Markdown((RES / "stats.md").read_text().split("## Flip TTA")[0].replace("## ", "#### ")
+                 + "#### Mass baselines" + (RES / "stats.md").read_text().split("## Mass baselines")[1].split("\n", 1)[1]))
+""")
+
+md(r"""
+## 8. Flip TTA and a 3-seed ensemble
+
+Two standard inference-time additions, reported **next to** the single-model numbers, not instead of them.
+Averaging the four training flips (TTA) was kept only because it lowered the validation loss; the ensemble averages
+the three seeds of each setting. The ensemble's weights are in `weights/ensemble_v2/`; `predict.py` takes several
+`--weights` and `--tta`. Below, `predict.py` itself rebuilds the v2 ensemble's test numbers from those files.
+""")
+
+code(r"""
+st = json.loads((RES / "stats.json").read_text())
+print("TTA:", st["tta"])
+display(Markdown("| Model | Labels | Single (seed mean) AUC / MAE | Single + TTA AUC / MAE | 3-seed ensemble AUC / acc / MAE / res. / R² |\n"
+                 + (RES / "stats.md").read_text().split("|---|---|---|---|---|\n")[-1].split("\n\n")[0]))
+ens = [load(f, device) for f in sorted((W / "ensemble_v2").glob("*.pt"))]
+p, mass = predict(ens, jets, device, tta=True)
+mm = mass_metrics(mass, t["m"][test])
+print(f"v2 ensemble via predict.py: acc {((p > 0.5) == t['Y'][test]).mean():.4f}  AUC {roc_auc_score(t['Y'][test], p):.4f}  "
+      f"MAE {mm['mae_gev']:.2f} GeV  resolution {mm['resolution']:.3f}  R² {mm['r2']:.3f}")
+""")
+
+md(r"""
+## 9. Discussion
 
 - **Pretraining with the right target helps at every label fraction.** With all labels, fine-tuning from the v2
   backbone lowers the mass MAE from 18.06 to 16.66 GeV and raises the AUC from 0.956 to 0.963. At every fraction,

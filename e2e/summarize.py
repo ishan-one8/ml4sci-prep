@@ -108,6 +108,10 @@ def release_weights(runs) -> None:
         meta = {"run": best["name"], "chosen_by": "lowest validation loss among seeds",
                 "val": best["val"], "test": best["test"], "params": best["params"]}
         (out / f"{key}.json").write_text(json.dumps(meta, indent=2))
+    ens = out / "ensemble_v2"                                  # all seeds of the main model, for predict.py
+    ens.mkdir(exist_ok=True)
+    for r in runs.get(("l2vit_finetune-v2", "train"), []):
+        shutil.copy(r["dir"] / "model.pt", ens / f"{r['name'].replace('_train_', '_')}.pt")
     for name, src in [("pretrained_backbone.pt", "pretrain"), ("pretrained_backbone_v2.pt", "pretrain_v2")]:
         if (R / src / "backbone.pt").exists():
             shutil.copy(R / src / "backbone.pt", out / name)

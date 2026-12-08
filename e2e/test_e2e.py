@@ -140,3 +140,45 @@ def test_recalibrate_bn_gives_exact_batch_statistics():
     m.eval()
     b = m(torch.cat(xs))                      # running statistics = that batch's
     assert torch.allclose(a[0], b[0], atol=1e-3) and torch.allclose(a[1], b[1], atol=1e-3)
+
+
+def test_bootstrap_metrics_match_sklearn_on_weighted_resamples():
+    from sklearn.metrics import roc_auc_score
+    from stats import Boot
+    rng = np.random.default_rng(0)
+    y, m = rng.integers(0, 2, 300), rng.uniform(50, 300, 300)
+    s = np.round(rng.random(300), 2)                              # many ties, as with fp16 logits
+    b = Boot(y, m, n=5)
+    for r in range(5):
+        idx = np.repeat(np.arange(300), b.C[r].astype(int))       # the resample that row r encodes
+        assert b.auc(s)[r] == pytest.approx(roc_auc_score(y[idx], s[idx]), abs=1e-6)
+        assert b.mae(m * 1.1)[r] == pytest.approx(np.mean(np.abs(m[idx] * 0.1)), rel=1e-5)
+        assert b.acc(s)[r] == pytest.approx(np.mean((s[idx] > 0.5) == y[idx]), abs=1e-6)
+
+
+def test_delong_difference_matches_auc_difference():
+    from sklearn.metrics import roc_auc_score
+    from stats import delong
+    rng = np.random.default_rng(1)
+    y = rng.integers(0, 2, 400)
+    s1, s2 = y + rng.normal(0, 1, 400), y + rng.normal(0, 1.5, 400)
+    d, se, p = delong(y, s1, s2)
+    assert d == pytest.approx(roc_auc_score(y, s1) - roc_auc_score(y, s2))
+    assert 0 < se < 0.1 and 0 <= p <= 1
+    assert delong(y, s1, s1)[2] == 1.0
+
+
+def test_predict_rejects_inputs_unlike_the_training_data():
+    from predict import check_input
+    good = np.zeros((4, 125, 125, 8), dtype=np.float32)
+    good[0, 60, 60, 1] = 37.0
+    check_input(good)
+    with pytest.raises(ValueError, match="shape"):
+        check_input(np.zeros((4, 8, 125, 125), dtype=np.float32))    # channels first
+    with pytest.raises(ValueError, match="negative"):
+        check_input(good - 1)
+    bad = good.copy(); bad[1, 0, 0, 0] = np.nan
+    with pytest.raises(ValueError, match="finite"):
+        check_input(bad)
+    with pytest.warns(UserWarning, match="normalised"):
+        check_input(good / 255)                                       # already scaled to [0, 1]

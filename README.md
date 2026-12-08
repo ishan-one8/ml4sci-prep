@@ -8,7 +8,7 @@ Each task is a self-contained Jupyter notebook that explains the approach, train
 | DeepLense, Common Test I: multi-class classification of strong lensing images | [deeplense_common_test_1.ipynb](notebooks/deeplense_common_test_1.ipynb) | **macro AUC 0.9952**, accuracy 96.7% on the held-out set |
 | SYMBA, Common Task 1.1: tokenize the AI Feynman equations | [symba_test_2_6.ipynb](notebooks/symba_test_2_6.ipynb), [feynman_tokenizer.py](symba/feynman_tokenizer.py) | 100/100 equations round-trip exactly, 32-token vocabulary |
 | SYMBA, Specific Test 2.6: transformer-seeded genetic programming | [symba_test_2_6.ipynb](notebooks/symba_test_2_6.ipynb), [symba/](symba/) | exact recovery **48/100 vs 18/100** for plain GP (p < 1e-8), 28/100 for a random-seed control |
-| E2E, Specific Task 2h: linear attention ViT, pretrained, for mass regression and classification | [e2e_test_2h.ipynb](notebooks/e2e_test_2h.ipynb), [e2e/](e2e/) | fine-tuned: **AUC 0.963, mass MAE 16.7 GeV** vs 0.956 and 18.1 GeV from scratch; with 25% of the labels it matches scratch trained on all of them (AUC 0.957 vs 0.956) |
+| E2E, Specific Task 2h: linear attention ViT, pretrained, for mass regression and classification | [e2e_test_2h.ipynb](notebooks/e2e_test_2h.ipynb), [e2e/](e2e/) | fine-tuned: **AUC 0.963, mass MAE 16.7 GeV** vs 0.956 and 18.1 GeV from scratch (paired bootstrap p < 0.001 for both); with 25% of the labels it matches scratch trained on all of them (AUC 0.957 vs 0.956); 3-seed ensemble with flip TTA: AUC 0.966, MAE 16.1 GeV |
 
 ---
 
@@ -231,6 +231,19 @@ An isotropic **L²ViT** (Zheng et al., 2025): 5 × 5 patches give 625 tokens, wi
 - **Heads.** Mean-pooled tokens feed a classification head (one logit) and a mass-regression head (MLP). The mass is standardised with the training subset's mean and standard deviation. The loss is BCE + Huber.
 - **Control: Softmax ViT.** The same scaffold with global softmax attention in every block and no LCM (1.24M parameters).
 
+**Where this differs from the paper.** L²ViT was designed for 224 × 224 natural images. These choices adapt it to 125 × 125 jet images; the paper ablates some of them, so they are listed rather than hidden.
+
+| | L²ViT paper (L²ViT-T) | Here | Why |
+|---|---|---|---|
+| Layout | hierarchical, 4 stages (strides 4 to 32) | isotropic, one 25 × 25 token grid | a 4-stage pyramid on a 25 × 25 grid would end at about 3 × 3 tokens |
+| Window size (LWA) | 7 × 7 | 5 × 5 | 25 is divisible by 5, not by 7, so 5 × 5 windows tile the grid with no padding |
+| Linear-attention denominator | clamped at 1e2, with a learnable scale *s* | clamped at 1, no scale | on sparse images many tokens give φ(K) ≈ 0; the clamp only guards the division. Not ablated here |
+| Size | ImageNet-scale models | 1.28M parameters | 8,000 labelled jets; the cost benchmark below uses the same width |
+| LCM | LN → DWConv 7 × 7 → GELU → BN → DWConv 7 × 7 | same | |
+| Position encoding | CPE (3 × 3 depthwise convolution) | same | |
+
+The softmax control drops the LCM as well as linear attention, so a difference between the two from-scratch models can come from either. The comparison is between the L²ViT design (linear attention with LCM) and a plain softmax ViT.
+
 **BatchNorm on sparse images.** In the first run the validation AUC was 0.93 but the accuracy swung between 0.49 and 0.88 from one evaluation to the next. The cause was the LCM's BatchNorm: on images that are 98.8% empty, some of its channels have a running variance near 4e-4, so a small lag in the running mean is amplified about 50 times at evaluation. With batch statistics the accuracy was a steady 0.87. Two fixes were tried:
 - LayerNorm in place of BatchNorm removed the swing but learned several times more slowly;
 - **precise BatchNorm** (Wu & Johnson, 2021) keeps the paper's BatchNorm and recomputes its statistics on 2,560 fixed training jets before every evaluation. This is the fix used.
@@ -267,7 +280,15 @@ At this dataset's 625 tokens the two cost about the same. Finer patches, which k
 
 An occupied patch holds about 5 hits in its 200 pixels. For an L1 loss the best guess for a pixel that is more likely empty than not is zero, so predicting empty patches everywhere is almost optimal: v1 first gets below that line after 7 epochs and ends only 9% below it. The large fall in its loss curve was mostly the model learning to output zeros. The patch energy is dense, and it is the energy flow the mass is computed from. A simple average of the visible neighbours already beats a constant, so the context holds information to learn, and v2 ends 26% below that average.
 
-v2 was designed after the v1 results were known. Its target was chosen from this diagnostic on unlabelled jets alone, then run once with every other setting unchanged (same masking, schedule, fine-tuning recipe and seeds), so no choice was tuned on the test split.
+**In order of events.** All v1 runs, including their single test evaluation, finished before v2 was designed. The v1 failure did not need the test split to be seen: on the validation split, mean over 3 seeds, v1 was already worse than scratch at every label fraction except a tie at 10%:
+
+| Validation split (800 jets) | Scratch AUC / MAE | v1 AUC / MAE | v2 AUC / MAE |
+|---|---|---|---|
+| 100% labels | 0.9564 / 18.05 | 0.9523 / 18.66 | 0.9637 / 16.86 |
+| 25% labels | 0.9489 / 20.28 | 0.9393 / 21.22 | 0.9562 / 19.34 |
+| 10% labels | 0.9352 / 21.60 | 0.9362 / 21.99 | 0.9457 / 21.12 |
+
+The v2 target was then chosen from the diagnostic above, on unlabelled jets alone. v2 was run once with every other setting unchanged (same masking, schedule, fine-tuning recipe and seeds), so no choice was tuned on the test split. v2's validation gains match its test gains.
 
 ![Pretraining against trivial predictors](results/e2e/pretrain.png)
 
@@ -298,17 +319,68 @@ Mean ± standard deviation over 3 seeds, on the 2,000-jet test split. Mass resol
 
 ![ROC and mass response](results/e2e/roc_mass.png)
 
+### Is the gain real? ([stats.py](e2e/stats.py))
+
+The ± above is the spread over seeds. The test split is itself a sample of 2,000 jets, and its sampling error is larger: about ±0.007 on AUC and ±0.8 GeV on MAE (95% intervals). Because every model is scored on the same jets, the *difference* between two models is far better determined than either number alone. A **paired bootstrap** (10,000 resamples of the test jets, every model scored on the same resample, seed-mean metrics) measures it, and **DeLong's test** compares the 3-seed ensembles.
+
+| A vs B | Labels | ΔAUC [95% CI] | ΔMass MAE, GeV [95% CI] | DeLong (ensembles) |
+|---|---|---|---|---|
+| v2 fine-tuned vs scratch | 100% | +0.0071 [+0.0037, +0.0105] | −1.40 [−1.77, −1.04] | p < 0.001 |
+| v2 fine-tuned vs scratch | 25% | +0.0128 [+0.0086, +0.0172] | −1.90 [−2.31, −1.49] | p < 0.001 |
+| v2 fine-tuned vs scratch | 10% | +0.0167 [+0.0113, +0.0223] | −1.32 [−1.73, −0.92] | p < 0.001 |
+| v2 vs v1 fine-tuned | 100% | +0.0093 [+0.0054, +0.0134] | −1.85 [−2.28, −1.43] | p < 0.001 |
+| L²ViT scratch vs softmax scratch | 100% | −0.0004 [−0.0036, +0.0029] | −0.96 [−1.35, −0.58] | p = 0.55 |
+| v1 fine-tuned vs scratch | 100% | −0.0023 [−0.0056, +0.0009] | +0.45 [+0.09, +0.80] | p = 0.005 (v1 worse) |
+
+Every interval for v2 against scratch excludes zero: v2 is behind in at most 1 of the 10,000 resamples, on either metric, at any label fraction. All rows, with the per-model intervals, are in [stats.md](results/e2e/stats.md).
+
+**Does the mass head only learn the class?** A shortcut would be to tell the class apart and output that class's median mass (103 GeV for `Y = 0`, 180 GeV for `Y = 1`, from the training split).
+
+| Mass predictor (test split) | MAE (GeV) | Resolution | R² |
+|---|---|---|---|
+| Training median, one constant | 42.12 | 0.423 | −0.005 |
+| Class median, true class | 27.07 | 0.248 | 0.427 |
+| Class median, class predicted by the v2 model | 25.74 | 0.242 | 0.499 |
+| **L²ViT, v2 fine-tuned (seed mean)** | **16.66** | **0.142** | **0.769** |
+
+Within each class, where the class median is the best constant, the model still explains much of the mass spread:
+
+| Class (test jets) | Class median, MAE | Scratch MAE / R² | v2 MAE / R² |
+|---|---|---|---|
+| `Y = 0` (1,024) | 26.78 | 15.70 / 0.667 | 14.16 / 0.717 |
+| `Y = 1` (976) | 27.36 | 20.54 / 0.375 | 19.29 / 0.476 |
+
+### Flip TTA and a 3-seed ensemble
+
+Two standard additions at inference time, reported **next to** the single-model numbers above, not instead of them. Test-time augmentation (TTA) averages the four flips used in training. It was kept because it lowered the validation loss in 27 of the 30 runs. The ensemble averages the three seeds of a setting. Neither choice looked at the test split.
+
+| Model | Labels | Single model (seed mean) AUC / MAE | + TTA | 3-seed ensemble + TTA: AUC / accuracy / MAE / resolution / R² |
+|---|---|---|---|---|
+| L²ViT, from scratch | 100% | 0.9562 / 18.06 | 0.9576 / 17.83 | 0.9606 / 0.892 / 17.32 / 0.150 / 0.744 |
+| Softmax ViT, from scratch | 100% | 0.9566 / 19.02 | 0.9577 / 18.92 | 0.9596 / 0.889 / 18.53 / 0.160 / 0.706 |
+| L²ViT, pretrained (v1) + fine-tuned | 100% | 0.9539 / 18.51 | 0.9546 / 18.40 | 0.9561 / 0.888 / 18.10 / 0.159 / 0.727 |
+| **L²ViT, pretrained (v2) + fine-tuned** | 100% | **0.9633 / 16.66** | **0.9642 / 16.52** | **0.9661 / 0.906 / 16.06 / 0.133 / 0.783** |
+| L²ViT, from scratch | 25% | 0.9440 / 20.60 | 0.9462 / 20.34 | 0.9491 / 0.879 / 19.83 / 0.170 / 0.674 |
+| **L²ViT, pretrained (v2) + fine-tuned** | 25% | **0.9567 / 18.70** | **0.9575 / 18.54** | **0.9596 / 0.899 / 18.09 / 0.155 / 0.727** |
+| L²ViT, from scratch | 10% | 0.9270 / 22.15 | 0.9306 / 21.92 | 0.9356 / 0.867 / 21.33 / 0.188 / 0.627 |
+| **L²ViT, pretrained (v2) + fine-tuned** | 10% | **0.9436 / 20.82** | **0.9446 / 20.67** | **0.9468 / 0.879 / 20.19 / 0.172 / 0.659** |
+
+The ensemble helps every setting (AUC +0.002 to +0.009, MAE −0.4 to −0.8 GeV) and leaves the ranking unchanged. It helps the weaker models a little more, so the v2 gain over scratch narrows slightly (100% labels: ΔAUC +0.0055, ΔMAE −1.26 GeV) and stays significant (DeLong p < 0.001). The v2 ensemble is three 1.28M-parameter models, 3.8M parameters in all.
+
 ### What the results show
 
-- **Pretraining with the right target helps at every label fraction.** With all labels, fine-tuning from v2 lowers the mass MAE from 18.06 to 16.66 GeV (8%), sharpens the resolution from 0.156 to 0.142, and raises the AUC from 0.956 to 0.963. At every fraction, each of the three v2 seeds beats each of the three scratch seeds on both AUC and mass MAE.
+- **Pretraining with the right target helps at every label fraction.** With all labels, fine-tuning from v2 lowers the mass MAE from 18.06 to 16.66 GeV (8%), sharpens the resolution from 0.156 to 0.142, and raises the AUC from 0.956 to 0.963. At every fraction, each of the three v2 seeds beats each of the three scratch seeds on both AUC and mass MAE, and the paired bootstrap puts every gain well outside the test-set sampling error (p < 0.001).
 - **It saves labels.** With 25% of the labels (1,800 jets), v2 matches the scratch model trained on all 7,200 in AUC (0.957 against 0.956) and accuracy (0.895 against 0.888), and comes within 0.7 GeV of it on mass. With 10% (720 jets) it scores about what scratch does with 25%.
 - **The pretext target decides whether pretraining helps.** v1 used the same data, architecture, masking and schedule and gave nothing. A loss curve that falls steeply is not evidence of learning on images this sparse; it has to be read against a predictor that ignores the context.
-- **Linear against softmax attention.** From scratch, L²ViT and the softmax ViT classify equally well (AUC 0.956 and 0.957), and L²ViT regresses the mass better (18.06 against 19.02 GeV). At 625 tokens they cost about the same; at 2,025 tokens L²ViT is 3.7 times faster, and from 3,025 tokens softmax attention does not fit in 16 GB.
+- **The mass head learns more than the class.** Telling the class apart and quoting its median mass gives an MAE of 25.7 GeV at best; the model reaches 16.7, and within each class it still explains 48–72% of the mass variance.
+- **Linear against softmax attention.** From scratch, L²ViT and the softmax ViT classify equally well (AUC 0.956 and 0.957, no significant difference), and L²ViT regresses the mass better (18.06 against 19.02 GeV, p < 0.001). The softmax control has no LCM, so this credits the L²ViT design as a whole, not linear attention alone. At 625 tokens they cost about the same; at 2,025 tokens L²ViT is 3.7 times faster, and from 3,025 tokens softmax attention does not fit in 16 GB.
 - **Where the mass is hard.** Every model over-predicts light jets (+12 to +19% at 75 GeV) and under-predicts heavy ones (−8 to −11% at 210 GeV), the usual pull towards the mean of the training masses. The resolution is worst near 130 GeV, where the two classes overlap; v2 narrows it (0.17 against 0.21 from scratch, seed 0).
 
 ### Limitations and next steps
 
-- Three seeds per setting and one pretraining run per target. The gaps reported are several times the seed spread, but the pretraining itself was not repeated with other seeds.
+- Three seeds per setting and one pretraining run per target. The gains are significant against test-set sampling (paired bootstrap), but the pretraining itself was not repeated with other seeds.
+- The scratch baseline uses the same 30-epoch schedule and learning rate (1e-3) as the heads; a longer schedule or a learning-rate sweep for scratch was not run.
+- The energy-aware mask is itself a map of which patches are occupied, so part of what pretraining learns may come from the mask pattern. A run with uniform masking, and a predictor that sees only the mask, would separate the two.
 - The fine-tuning recipe (backbone learning rate 1e-4, 30 epochs) was fixed in advance and not tuned for v2. Layer-wise learning-rate decay or a longer schedule may help further.
 - The mass response is biased towards the mean. A calibration fitted on the validation split, or a loss that weights the mass range evenly, would address it.
 - **Next:** use the cost advantage of linear attention for finer patches (2,025 or more tokens) that keep more jet substructure; combine the energy target with a hit-occupancy target; pretrain longer and on more unlabelled jets; check the released weights on the independent sample.
@@ -316,13 +388,15 @@ Mean ± standard deviation over 3 seeds, on the 2,000-jet test split. Mass resol
 ### Weights and an independent sample
 
 - **Released weights.** [`weights/`](weights) holds, for each model trained on all labels, the seed with the lowest validation loss: `l2vit_finetune-v2.pt` (the main model), `l2vit_finetune.pt` (v1), `l2vit_scratch.pt` and `softmax_scratch.pt`. Each checkpoint carries the mass normalisation, so predictions come out in GeV. The two pretrained backbones are `pretrained_backbone_v2.pt` and `pretrained_backbone.pt`.
-- **Running them on new data.** [`predict.py`](e2e/predict.py) runs them on any HDF5 file with a `jet` array. If the file also holds `Y` and `m`, it prints the metrics:
+- **The ensemble.** [`weights/ensemble_v2/`](weights/ensemble_v2) holds all three seeds of the main model.
+- **Running them on new data.** [`predict.py`](e2e/predict.py) runs them on any HDF5 file with a `jet` array of shape (N, 125, 125, 8). If the file also holds `Y` and `m`, it prints the metrics. The input must look like the training data: raw, non-negative pixel values, channels last. A wrong shape, NaN or negative values stop the run, and inputs that look already normalised give a warning.
 
 ```bash
-python e2e/predict.py --weights weights/l2vit_finetune-v2.pt --h5 independent_sample.h5
+python e2e/predict.py --weights weights/l2vit_finetune-v2.pt --h5 independent_sample.h5             # single model
+python e2e/predict.py --weights weights/ensemble_v2/*.pt --tta --h5 independent_sample.h5          # ensemble + TTA
 ```
 
-The notebook re-evaluates the released weights on the test split and compares them with the numbers each training run recorded.
+The notebook re-evaluates the released weights on the test split, compares them with the numbers each training run recorded, and rebuilds the ensemble's numbers with `predict.py`.
 
 ### Reproduce
 
@@ -333,7 +407,8 @@ python e2e/data.py                    # caches, checks, splits (m and pT are rea
 bash e2e/run_all.sh                   # v1 pretraining and 21 runs, resumable
 bash e2e/run_v2.sh                    # v2 pretraining and its 9 runs (about 13 h in all on an Apple M5 GPU)
 python e2e/mim_baselines.py           # trivial predictors for the pretraining losses
+python e2e/infer_all.py && python e2e/stats.py   # predictions with TTA, bootstrap, DeLong, baselines, ensemble
 python e2e/benchmark_cost.py          # cost against tokens
 python tools/build_e2e.py && cd notebooks && ../.venv/bin/jupyter nbconvert --to notebook --execute --inplace e2e_test_2h.ipynb
-cd e2e && python -m pytest -q         # 14 tests
+cd e2e && python -m pytest -q         # 17 tests
 ```

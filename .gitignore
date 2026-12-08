@@ -8,4 +8,5 @@ data/
 results/symba/candidates.json
 results/symba/*_stdout*.log
 !weights/*.pt
+!weights/ensemble_v2/*.pt
 results/e2e/*.out

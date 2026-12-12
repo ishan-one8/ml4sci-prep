@@ -8,7 +8,7 @@ Each task is a self-contained Jupyter notebook that explains the approach, train
 | DeepLense, Common Test I: multi-class classification of strong lensing images | [deeplense_common_test_1.ipynb](notebooks/deeplense_common_test_1.ipynb) | **macro AUC 0.9952**, accuracy 96.7% on the held-out set |
 | SYMBA, Common Task 1.1: tokenize the AI Feynman equations | [symba_test_2_6.ipynb](notebooks/symba_test_2_6.ipynb), [feynman_tokenizer.py](symba/feynman_tokenizer.py) | 100/100 equations round-trip exactly, 32-token vocabulary |
 | SYMBA, Specific Test 2.6: transformer-seeded genetic programming | [symba_test_2_6.ipynb](notebooks/symba_test_2_6.ipynb), [symba/](symba/) | exact recovery **48/100 vs 18/100** for plain GP (p < 1e-8), 28/100 for a random-seed control |
-| E2E, Specific Task 2h: linear attention ViT, pretrained, for mass regression and classification | [e2e_test_2h.ipynb](notebooks/e2e_test_2h.ipynb), [e2e/](e2e/) | fine-tuned: **AUC 0.963, mass MAE 16.7 GeV** vs 0.956 and 18.1 GeV from scratch (paired bootstrap p < 0.001 for both); with 25% of the labels it matches scratch trained on all of them (AUC 0.957 vs 0.956); 3-seed ensemble with flip TTA: AUC 0.966, MAE 16.1 GeV |
+| E2E, Specific Task 2h: linear attention ViT, pretrained, for mass regression and classification | [e2e_test_2h.ipynb](notebooks/e2e_test_2h.ipynb), [e2e/](e2e/) | fine-tuned: **AUC 0.964, mass MAE 16.6 GeV** vs 0.956 and 18.0 GeV from scratch (5 seeds each, every v2 seed beats every scratch seed, paired bootstrap p < 0.001); the gap holds against a tuned, 60-epoch scratch baseline; with 25% of the labels it matches scratch trained on all of them; 5-seed ensemble with flip TTA: AUC 0.967, MAE 16.0 GeV |
 
 ---
 
@@ -294,20 +294,21 @@ The v2 target was then chosen from the diagnostic above, on unlabelled jets alon
 
 ### Fine-tuning against training from scratch ([finetune.py](e2e/finetune.py))
 
-- **Shared setup.** Both runs use the same architecture, training jets, batches and augmentation (random flips in η and φ). Optimiser: AdamW (weight decay 0.05), cosine schedule with 5% warm-up, about 30 epochs (at least 450 steps). The checkpoint with the lowest validation loss is kept. 3 seeds each.
+- **Shared setup.** Both runs use the same architecture, training jets, batches and augmentation (random flips in η and φ). Optimiser: AdamW (weight decay 0.05), cosine schedule with 5% warm-up, about 30 epochs (at least 450 steps). The checkpoint with the lowest validation loss is kept. 3 seeds each, 5 for the two headline rows (scratch and v2 with all labels).
 - **Scratch.** Random weights, learning rate 1e-3.
 - **Fine-tuned.** The pretrained backbone (v1 or v2) trains with a low learning rate, 1e-4; the new heads use 1e-3.
 
 ### Results
 
-Mean ± standard deviation over 3 seeds, on the 2,000-jet test split. Mass resolution is half the width of the central 68% of (predicted − true) / true.
+Mean ± standard deviation over the seeds (5 for scratch and v2 with all labels, 3 otherwise), on the 2,000-jet test split. Mass resolution is half the width of the central 68% of (predicted − true) / true.
 
 | Model | Labels | Accuracy | ROC AUC | Mass MAE (GeV) | Mass resolution | Mass R² |
 |---|---|---|---|---|---|---|
-| L²ViT, from scratch | 100% | 0.888 ± 0.004 | 0.9562 ± 0.0025 | 18.06 ± 0.17 | 0.156 ± 0.003 | 0.725 ± 0.007 |
+| L²ViT, from scratch | 100% | 0.885 ± 0.005 | 0.9558 ± 0.0020 | 17.96 ± 0.26 | 0.154 ± 0.004 | 0.728 ± 0.007 |
+| L²ViT, from scratch, 60 epochs | 100% | 0.887 ± 0.003 | 0.9568 ± 0.0011 | 17.79 ± 0.22 | 0.154 ± 0.005 | 0.731 ± 0.007 |
 | Softmax ViT, from scratch | 100% | 0.888 ± 0.004 | 0.9566 ± 0.0014 | 19.02 ± 0.40 | 0.164 ± 0.003 | 0.694 ± 0.016 |
 | L²ViT, pretrained (v1: pixels) + fine-tuned | 100% | 0.887 ± 0.006 | 0.9539 ± 0.0016 | 18.51 ± 0.64 | 0.162 ± 0.006 | 0.717 ± 0.024 |
-| **L²ViT, pretrained (v2: patch energy) + fine-tuned** | 100% | **0.903 ± 0.004** | **0.9633 ± 0.0013** | **16.66 ± 0.50** | **0.142 ± 0.002** | **0.769 ± 0.018** |
+| **L²ViT, pretrained (v2: patch energy) + fine-tuned** | 100% | **0.902 ± 0.004** | **0.9637 ± 0.0013** | **16.63 ± 0.44** | **0.142 ± 0.002** | **0.772 ± 0.016** |
 | L²ViT, from scratch | 25% | 0.876 ± 0.004 | 0.9440 ± 0.0012 | 20.60 ± 0.18 | 0.181 ± 0.004 | 0.654 ± 0.011 |
 | L²ViT, pretrained (v1) + fine-tuned | 25% | 0.870 ± 0.008 | 0.9407 ± 0.0033 | 21.41 ± 0.32 | 0.184 ± 0.005 | 0.632 ± 0.006 |
 | **L²ViT, pretrained (v2) + fine-tuned** | 25% | **0.895 ± 0.004** | **0.9567 ± 0.0024** | **18.70 ± 0.24** | **0.160 ± 0.003** | **0.713 ± 0.010** |
@@ -319,20 +320,38 @@ Mean ± standard deviation over 3 seeds, on the 2,000-jet test split. Mass resol
 
 ![ROC and mass response](results/e2e/roc_mass.png)
 
+### Is the scratch baseline under-trained? ([run_tier2.sh](e2e/run_tier2.sh))
+
+A pretraining gain means little if the model it is compared with was not given a fair chance. Scratch originally used the heads' learning rate and the same 30-epoch schedule, so both were checked, with every choice made on the validation split:
+
+| Check (scratch, all labels) | Seeds | Validation loss | Test AUC | Test MAE (GeV) |
+|---|---|---|---|---|
+| Learning rate 5e-4, 30 epochs | 1 (seed 0) | 0.3786 | 0.9543 | 18.31 |
+| **Learning rate 1e-3, 30 epochs (used throughout)** | 1 (seed 0) | **0.3582** | 0.9538 | 18.25 |
+| Learning rate 2e-3, 30 epochs | 1 (seed 0) | 0.3753 | 0.9577 | 18.45 |
+| Learning rate 1e-3, **60 epochs** | 3 | 0.3814 (mean) | 0.9568 | 17.79 |
+| Learning rate 1e-3, 30 epochs | 5 | 0.3724 (mean, seeds 0–2) | 0.9558 | 17.96 |
+| *v2 fine-tuned, 30 epochs* | 5 | *0.3391 (mean, seeds 0–2)* | *0.9637* | *16.63* |
+
+- **Learning rate.** 1e-3 has the lowest validation loss of the three, so it stayed. 2e-3 happens to score a little higher on test AUC with seed 0, but choosing it for that reason would use the test split; its mass MAE is also worse.
+- **Schedule.** Doubling the schedule moves scratch by +0.0010 AUC and −0.17 GeV, neither significant (paired bootstrap p = 0.12 and 0.06), while its validation loss gets worse: the training loss keeps falling and the model starts to overfit, so the best checkpoint comes early anyway. 30 epochs was not too short.
+- **v2 against the 60-epoch scratch model:** +0.0069 AUC and −1.16 GeV, p < 0.001 for both, and each of the three long scratch seeds is beaten by each v2 seed on both metrics.
+
 ### Is the gain real? ([stats.py](e2e/stats.py))
 
-The ± above is the spread over seeds. The test split is itself a sample of 2,000 jets, and its sampling error is larger: about ±0.007 on AUC and ±0.8 GeV on MAE (95% intervals). Because every model is scored on the same jets, the *difference* between two models is far better determined than either number alone. A **paired bootstrap** (10,000 resamples of the test jets, every model scored on the same resample, seed-mean metrics) measures it, and **DeLong's test** compares the 3-seed ensembles.
+The ± above is the spread over seeds. The test split is itself a sample of 2,000 jets, and its sampling error is larger: about ±0.007 on AUC and ±0.8 GeV on MAE (95% intervals). Because every model is scored on the same jets, the *difference* between two models is far better determined than either number alone. A **paired bootstrap** (10,000 resamples of the test jets, every model scored on the same resample, seed-mean metrics) measures it, **DeLong's test** compares seed ensembles of equal size, and a one-sided exact **Mann-Whitney test over seeds** turns "every seed beats every seed" into a p-value (with 5 seeds against 5, the smallest possible is 1/252 = 0.004; with 3 against 3 it is 0.05).
 
-| A vs B | Labels | ΔAUC [95% CI] | ΔMass MAE, GeV [95% CI] | DeLong (ensembles) |
-|---|---|---|---|---|
-| v2 fine-tuned vs scratch | 100% | +0.0071 [+0.0037, +0.0105] | −1.40 [−1.77, −1.04] | p < 0.001 |
-| v2 fine-tuned vs scratch | 25% | +0.0128 [+0.0086, +0.0172] | −1.90 [−2.31, −1.49] | p < 0.001 |
-| v2 fine-tuned vs scratch | 10% | +0.0167 [+0.0113, +0.0223] | −1.32 [−1.73, −0.92] | p < 0.001 |
-| v2 vs v1 fine-tuned | 100% | +0.0093 [+0.0054, +0.0134] | −1.85 [−2.28, −1.43] | p < 0.001 |
-| L²ViT scratch vs softmax scratch | 100% | −0.0004 [−0.0036, +0.0029] | −0.96 [−1.35, −0.58] | p = 0.55 |
-| v1 fine-tuned vs scratch | 100% | −0.0023 [−0.0056, +0.0009] | +0.45 [+0.09, +0.80] | p = 0.005 (v1 worse) |
+| A vs B | Labels | Seeds | ΔAUC [95% CI] | ΔMass MAE, GeV [95% CI] | DeLong (ensembles) | Seeds won (AUC / MAE), Mann-Whitney p |
+|---|---|---|---|---|---|---|
+| v2 fine-tuned vs scratch | 100% | 5 vs 5 | +0.0079 [+0.0047, +0.0113] | −1.33 [−1.67, −1.00] | p < 0.001 | 25/25 and 25/25, p = 0.004 |
+| v2 fine-tuned vs scratch | 25% | 3 vs 3 | +0.0128 [+0.0086, +0.0172] | −1.90 [−2.31, −1.49] | p < 0.001 | 9/9 and 9/9, p = 0.05 |
+| v2 fine-tuned vs scratch | 10% | 3 vs 3 | +0.0167 [+0.0113, +0.0223] | −1.32 [−1.73, −0.92] | p < 0.001 | 9/9 and 9/9, p = 0.05 |
+| v2 fine-tuned vs scratch, 60 epochs | 100% | 5 vs 3 | +0.0069 [+0.0033, +0.0107] | −1.16 [−1.53, −0.80] | p = 0.003 | 15/15 and 15/15, p = 0.018 |
+| v2 vs v1 fine-tuned | 100% | 5 vs 3 | +0.0098 [+0.0058, +0.0140] | −1.88 [−2.31, −1.46] | p < 0.001 | 15/15 and 15/15, p = 0.018 |
+| L²ViT scratch vs softmax scratch | 100% | 5 vs 3 | −0.0008 [−0.0039, +0.0023] | −1.06 [−1.44, −0.69] | p = 0.55 | 5/15 and 15/15 |
+| v1 fine-tuned vs scratch | 100% | 3 vs 5 | −0.0019 [−0.0050, +0.0013] | +0.55 [+0.21, +0.89] | p = 0.005 (v1 worse) | 2/15 and 4/15 |
 
-Every interval for v2 against scratch excludes zero: v2 is behind in at most 1 of the 10,000 resamples, on either metric, at any label fraction. All rows, with the per-model intervals, are in [stats.md](results/e2e/stats.md).
+Every interval for v2 against scratch excludes zero: v2 is behind in none of the 10,000 resamples, on either metric, at any label fraction. All rows, with the per-model intervals, are in [stats.md](results/e2e/stats.md).
 
 **Does the mass head only learn the class?** A shortcut would be to tell the class apart and output that class's median mass (103 GeV for `Y = 0`, 180 GeV for `Y = 1`, from the training split).
 
@@ -340,46 +359,48 @@ Every interval for v2 against scratch excludes zero: v2 is behind in at most 1 o
 |---|---|---|---|
 | Training median, one constant | 42.12 | 0.423 | −0.005 |
 | Class median, true class | 27.07 | 0.248 | 0.427 |
-| Class median, class predicted by the v2 model | 25.74 | 0.242 | 0.499 |
-| **L²ViT, v2 fine-tuned (seed mean)** | **16.66** | **0.142** | **0.769** |
+| Class median, class predicted by the v2 model | 25.62 | 0.239 | 0.500 |
+| **L²ViT, v2 fine-tuned (seed mean)** | **16.63** | **0.142** | **0.772** |
 
 Within each class, where the class median is the best constant, the model still explains much of the mass spread:
 
 | Class (test jets) | Class median, MAE | Scratch MAE / R² | v2 MAE / R² |
 |---|---|---|---|
-| `Y = 0` (1,024) | 26.78 | 15.70 / 0.667 | 14.16 / 0.717 |
-| `Y = 1` (976) | 27.36 | 20.54 / 0.375 | 19.29 / 0.476 |
+| `Y = 0` (1,024) | 26.78 | 15.67 / 0.666 | 14.14 / 0.719 |
+| `Y = 1` (976) | 27.36 | 20.36 / 0.385 | 19.24 / 0.484 |
 
-### Flip TTA and a 3-seed ensemble
+### Flip TTA and a seed ensemble
 
-Two standard additions at inference time, reported **next to** the single-model numbers above, not instead of them. Test-time augmentation (TTA) averages the four flips used in training. It was kept because it lowered the validation loss in 27 of the 30 runs. The ensemble averages the three seeds of a setting. Neither choice looked at the test split.
+Two standard additions at inference time, reported **next to** the single-model numbers above, not instead of them. Test-time augmentation (TTA) averages the four flips used in training. It was kept because it lowered the validation loss in 33 of the 37 runs. The ensemble averages all seeds of a setting (5 for scratch and v2 with all labels, 3 otherwise). Neither choice looked at the test split.
 
-| Model | Labels | Single model (seed mean) AUC / MAE | + TTA | 3-seed ensemble + TTA: AUC / accuracy / MAE / resolution / R² |
+| Model | Labels | Single model (seed mean) AUC / MAE | + TTA | Seed ensemble + TTA: AUC / accuracy / MAE / resolution / R² |
 |---|---|---|---|---|
-| L²ViT, from scratch | 100% | 0.9562 / 18.06 | 0.9576 / 17.83 | 0.9606 / 0.892 / 17.32 / 0.150 / 0.744 |
+| L²ViT, from scratch (5 seeds) | 100% | 0.9558 / 17.96 | 0.9577 / 17.72 | 0.9611 / 0.892 / 16.98 / 0.146 / 0.749 |
+| L²ViT, from scratch, 60 epochs (3 seeds) | 100% | 0.9568 / 17.79 | 0.9580 / 17.43 | 0.9612 / 0.893 / 16.84 / 0.145 / 0.752 |
 | Softmax ViT, from scratch | 100% | 0.9566 / 19.02 | 0.9577 / 18.92 | 0.9596 / 0.889 / 18.53 / 0.160 / 0.706 |
 | L²ViT, pretrained (v1) + fine-tuned | 100% | 0.9539 / 18.51 | 0.9546 / 18.40 | 0.9561 / 0.888 / 18.10 / 0.159 / 0.727 |
-| **L²ViT, pretrained (v2) + fine-tuned** | 100% | **0.9633 / 16.66** | **0.9642 / 16.52** | **0.9661 / 0.906 / 16.06 / 0.133 / 0.783** |
+| **L²ViT, pretrained (v2) + fine-tuned (5 seeds)** | 100% | **0.9637 / 16.63** | **0.9648 / 16.46** | **0.9669 / 0.909 / 15.95 / 0.135 / 0.788** |
 | L²ViT, from scratch | 25% | 0.9440 / 20.60 | 0.9462 / 20.34 | 0.9491 / 0.879 / 19.83 / 0.170 / 0.674 |
 | **L²ViT, pretrained (v2) + fine-tuned** | 25% | **0.9567 / 18.70** | **0.9575 / 18.54** | **0.9596 / 0.899 / 18.09 / 0.155 / 0.727** |
 | L²ViT, from scratch | 10% | 0.9270 / 22.15 | 0.9306 / 21.92 | 0.9356 / 0.867 / 21.33 / 0.188 / 0.627 |
 | **L²ViT, pretrained (v2) + fine-tuned** | 10% | **0.9436 / 20.82** | **0.9446 / 20.67** | **0.9468 / 0.879 / 20.19 / 0.172 / 0.659** |
 
-The ensemble helps every setting (AUC +0.002 to +0.009, MAE −0.4 to −0.8 GeV) and leaves the ranking unchanged. It helps the weaker models a little more, so the v2 gain over scratch narrows slightly (100% labels: ΔAUC +0.0055, ΔMAE −1.26 GeV) and stays significant (DeLong p < 0.001). The v2 ensemble is three 1.28M-parameter models, 3.8M parameters in all.
+The ensemble helps every setting (AUC +0.002 to +0.009, MAE −0.3 to −1.0 GeV) and leaves the ranking unchanged. It helps the weaker models a little more, so the v2 gain over scratch narrows (100% labels, 5-seed ensembles: ΔAUC +0.0058, ΔMAE −1.03 GeV) and stays significant (DeLong p < 0.001). The v2 ensemble is five 1.28M-parameter models, 6.4M parameters in all.
 
 ### What the results show
 
-- **Pretraining with the right target helps at every label fraction.** With all labels, fine-tuning from v2 lowers the mass MAE from 18.06 to 16.66 GeV (8%), sharpens the resolution from 0.156 to 0.142, and raises the AUC from 0.956 to 0.963. At every fraction, each of the three v2 seeds beats each of the three scratch seeds on both AUC and mass MAE, and the paired bootstrap puts every gain well outside the test-set sampling error (p < 0.001).
-- **It saves labels.** With 25% of the labels (1,800 jets), v2 matches the scratch model trained on all 7,200 in AUC (0.957 against 0.956) and accuracy (0.895 against 0.888), and comes within 0.7 GeV of it on mass. With 10% (720 jets) it scores about what scratch does with 25%.
+- **Pretraining with the right target helps at every label fraction.** With all labels, fine-tuning from v2 lowers the mass MAE from 17.96 to 16.63 GeV (7%), sharpens the resolution from 0.154 to 0.142, and raises the AUC from 0.956 to 0.964 (5 seeds each). At every fraction, each v2 seed beats each scratch seed on both AUC and mass MAE (25 of 25 seed pairs with all labels, Mann-Whitney p = 0.004), and the paired bootstrap puts every gain well outside the test-set sampling error (p < 0.001).
+- **The baseline was given a fair chance.** Scratch's learning rate was the best of three on validation, and a 60-epoch schedule changed it by +0.001 AUC and −0.17 GeV, neither significant. The pretraining gain is not an artefact of an under-trained baseline.
+- **It saves labels.** With 25% of the labels (1,800 jets), v2 matches the scratch model trained on all 7,200 in AUC (0.957 against 0.956) and accuracy (0.895 against 0.885), and comes within 0.8 GeV of it on mass. With 10% (720 jets) it scores about what scratch does with 25%.
 - **The pretext target decides whether pretraining helps.** v1 used the same data, architecture, masking and schedule and gave nothing. A loss curve that falls steeply is not evidence of learning on images this sparse; it has to be read against a predictor that ignores the context.
-- **The mass head learns more than the class.** Telling the class apart and quoting its median mass gives an MAE of 25.7 GeV at best; the model reaches 16.7, and within each class it still explains 48–72% of the mass variance.
-- **Linear against softmax attention.** From scratch, L²ViT and the softmax ViT classify equally well (AUC 0.956 and 0.957, no significant difference), and L²ViT regresses the mass better (18.06 against 19.02 GeV, p < 0.001). The softmax control has no LCM, so this credits the L²ViT design as a whole, not linear attention alone. At 625 tokens they cost about the same; at 2,025 tokens L²ViT is 3.7 times faster, and from 3,025 tokens softmax attention does not fit in 16 GB.
+- **The mass head learns more than the class.** Telling the class apart and quoting its median mass gives an MAE of 25.6 GeV at best; the model reaches 16.6, and within each class it still explains 48–72% of the mass variance.
+- **Linear against softmax attention.** From scratch, L²ViT and the softmax ViT classify equally well (AUC 0.956 and 0.957, no significant difference), and L²ViT regresses the mass better (17.96 against 19.02 GeV, p < 0.001). The softmax control has no LCM, so this credits the L²ViT design as a whole, not linear attention alone. At 625 tokens they cost about the same; at 2,025 tokens L²ViT is 3.7 times faster, and from 3,025 tokens softmax attention does not fit in 16 GB.
 - **Where the mass is hard.** Every model over-predicts light jets (+12 to +19% at 75 GeV) and under-predicts heavy ones (−8 to −11% at 210 GeV), the usual pull towards the mean of the training masses. The resolution is worst near 130 GeV, where the two classes overlap; v2 narrows it (0.17 against 0.21 from scratch, seed 0).
 
 ### Limitations and next steps
 
-- Three seeds per setting and one pretraining run per target. The gains are significant against test-set sampling (paired bootstrap), but the pretraining itself was not repeated with other seeds.
-- The scratch baseline uses the same 30-epoch schedule and learning rate (1e-3) as the heads; a longer schedule or a learning-rate sweep for scratch was not run.
+- Five seeds for the headline rows, three elsewhere, and one pretraining run per target. The gains are significant against test-set sampling (paired bootstrap) and across seeds, but the pretraining itself was not repeated with other seeds.
+- The scratch learning-rate sweep used one seed, and the schedule check stopped at 60 epochs. Neither moved scratch much, so a wider search is unlikely to close the gap, but it was not run.
 - The energy-aware mask is itself a map of which patches are occupied, so part of what pretraining learns may come from the mask pattern. A run with uniform masking, and a predictor that sees only the mask, would separate the two.
 - The fine-tuning recipe (backbone learning rate 1e-4, 30 epochs) was fixed in advance and not tuned for v2. Layer-wise learning-rate decay or a longer schedule may help further.
 - The mass response is biased towards the mean. A calibration fitted on the validation split, or a loss that weights the mass range evenly, would address it.
@@ -388,7 +409,7 @@ The ensemble helps every setting (AUC +0.002 to +0.009, MAE −0.4 to −0.8 GeV
 ### Weights and an independent sample
 
 - **Released weights.** [`weights/`](weights) holds, for each model trained on all labels, the seed with the lowest validation loss: `l2vit_finetune-v2.pt` (the main model), `l2vit_finetune.pt` (v1), `l2vit_scratch.pt` and `softmax_scratch.pt`. Each checkpoint carries the mass normalisation, so predictions come out in GeV. The two pretrained backbones are `pretrained_backbone_v2.pt` and `pretrained_backbone.pt`.
-- **The ensemble.** [`weights/ensemble_v2/`](weights/ensemble_v2) holds all three seeds of the main model.
+- **The ensemble.** [`weights/ensemble_v2/`](weights/ensemble_v2) holds all five seeds of the main model.
 - **Running them on new data.** [`predict.py`](e2e/predict.py) runs them on any HDF5 file with a `jet` array of shape (N, 125, 125, 8). If the file also holds `Y` and `m`, it prints the metrics. The input must look like the training data: raw, non-negative pixel values, channels last. A wrong shape, NaN or negative values stop the run, and inputs that look already normalised give a warning.
 
 ```bash
@@ -406,6 +427,7 @@ The notebook re-evaluates the released weights on the test split, compares them 
 python e2e/data.py                    # caches, checks, splits (m and pT are read from the NERSC copy)
 bash e2e/run_all.sh                   # v1 pretraining and 21 runs, resumable
 bash e2e/run_v2.sh                    # v2 pretraining and its 9 runs (about 13 h in all on an Apple M5 GPU)
+bash e2e/run_tier2.sh                 # scratch LR sweep, 60-epoch scratch, seeds 3 and 4 for the headline rows
 python e2e/mim_baselines.py           # trivial predictors for the pretraining losses
 python e2e/infer_all.py && python e2e/stats.py   # predictions with TTA, bootstrap, DeLong, baselines, ensemble
 python e2e/benchmark_cost.py          # cost against tokens

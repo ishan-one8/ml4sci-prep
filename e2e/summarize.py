@@ -23,10 +23,15 @@ R = Path("results/e2e")
 DATA = Path(os.environ.get("DATA", "~/ml4sci-data/e2e")).expanduser()
 BLUE, ORANGE, GREY, INK, MUTED, GRID = "#257de0", "#f47230", "#9c9c9c", "#191919", "#666666", "#e6e6e6"
 LIGHT_BLUE = "#9cc3ee"
-LABEL = {"l2vit_scratch": "L²ViT, from scratch", "softmax_scratch": "Softmax ViT, from scratch",
+LABEL = {"l2vit_scratch": "L²ViT, from scratch", "l2vit_scratch-long": "L²ViT, from scratch, 60 epochs",
+         "softmax_scratch": "Softmax ViT, from scratch",
          "l2vit_finetune": "L²ViT, pretrained (v1: pixels) + fine-tuned",
          "l2vit_finetune-v2": "L²ViT, pretrained (v2: patch energy) + fine-tuned"}
-COLOR = {"l2vit_finetune-v2": BLUE, "l2vit_finetune": LIGHT_BLUE, "l2vit_scratch": ORANGE, "softmax_scratch": GREY}
+COLOR = {"l2vit_finetune-v2": BLUE, "l2vit_finetune": LIGHT_BLUE, "l2vit_scratch": ORANGE, "softmax_scratch": GREY,
+         "l2vit_scratch-long": "#b85a1f"}
+MAIN = ["l2vit_scratch", "softmax_scratch", "l2vit_finetune", "l2vit_finetune-v2"]   # released and plotted
+# Tuning runs (scratch learning-rate sweep, e2e/run_tier2.sh) are not models of their own: they are
+# summarised in scratch_lr_sweep.json and left out of every table.
 PRETRAIN = {"l2vit_finetune": "pretrain", "l2vit_finetune-v2": "pretrain_v2"}   # run key -> pretraining dir
 SUBSETS = {"train": 100, "train_25": 25, "train_10": 10}
 METRICS = [("acc", "Accuracy", 4), ("auc", "ROC AUC", 4), ("mae_gev", "Mass MAE (GeV)", 2),
@@ -59,7 +64,7 @@ def ms(vals, nd):
 def roc_mass_figure(runs) -> None:
     t = np.load(DATA / "labelled_targets.npz")
     fig, axes = plt.subplots(1, 3, figsize=(14, 4))
-    for key in LABEL:
+    for key in MAIN:
         rs = runs.get((key, "train"))
         if not rs:
             continue
@@ -99,7 +104,7 @@ def release_weights(runs) -> None:
     """For each full-data model, copy the seed with the lowest validation loss to weights/."""
     out = Path("weights")
     out.mkdir(exist_ok=True)
-    for key in LABEL:
+    for key in MAIN:
         rs = runs.get((key, "train"))
         if not rs:
             continue
@@ -158,7 +163,7 @@ def main() -> None:
     fig.tight_layout(); fig.savefig(R / "label_efficiency.png", dpi=160); plt.close(fig)
 
     # ROC and mass response for the full-data models (seed 0)
-    if any((k, "train") in runs for k in LABEL):
+    if any((k, "train") in runs for k in MAIN):
         roc_mass_figure(runs)
 
     # cost against tokens (time only: MPS driver memory readings are dominated by its cache)

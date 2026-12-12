@@ -5,14 +5,19 @@ from saved predictions (no training).
   model scored on the same resample), for each model's seed-mean metric and for
   the difference between two models. Seed spread (the ± in summary.md) and test
   sampling are separate sources of error; this script measures the second.
-* DeLong's test for the AUC difference of two seed ensembles.
+* DeLong's test for the AUC difference of two seed ensembles of equal size
+  (the first n seeds of each, n = the smaller seed count).
+* A seed-level rank test (Mann-Whitney U, one-sided, exact): are A's seeds
+  better than B's seeds? This is the "every seed beats every seed" check,
+  turned into a p-value; with 5 seeds against 5 it cannot go below 1/252.
 * Mass baselines that use the class: does the mass head do more than "say the
   class, then that class's median mass"?
-* Flip TTA and the 3-seed ensemble. TTA is kept only if it lowers the mean
+* Flip TTA and the seed ensemble. TTA is kept only if it lowers the mean
   validation loss (the checkpoint-selection criterion); the test split plays no
   part in either choice.
 
-Needs results/e2e/runs/*/predictions.npz from infer_all.py.
+Needs results/e2e/runs/*/predictions.npz from infer_all.py. Tuning runs (the
+scratch learning-rate sweep) are not in summarize.LABEL and are skipped.
 
 Usage:
     python e2e/stats.py          # writes results/e2e/stats.json and stats.md
@@ -25,7 +30,7 @@ import os
 from pathlib import Path
 
 import numpy as np
-from scipy.stats import norm
+from scipy.stats import mannwhitneyu, norm
 from sklearn.metrics import roc_auc_score
 
 from finetune import mass_metrics
@@ -36,7 +41,8 @@ DATA = Path(os.environ.get("DATA", "~/ml4sci-data/e2e")).expanduser()
 B = 10_000
 PAIRS = [("l2vit_finetune-v2", "l2vit_scratch"), ("l2vit_finetune-v2", "l2vit_finetune"),
          ("l2vit_finetune-v2", "softmax_scratch"), ("l2vit_scratch", "softmax_scratch"),
-         ("l2vit_finetune", "l2vit_scratch")]
+         ("l2vit_finetune", "l2vit_scratch"), ("l2vit_finetune-v2", "l2vit_scratch-long"),
+         ("l2vit_scratch-long", "l2vit_scratch")]
 
 
 # ------------------------------------------------------------ weighted (bootstrap) metrics
@@ -120,6 +126,8 @@ def main() -> None:
     runs = load_runs()
     preds = {}                                   # (key, subset) -> list of per-seed npz
     for k, rs in runs.items():
+        if k[0] not in LABEL:                    # tuning runs
+            continue
         preds[k] = [dict(np.load(r["dir"] / "predictions.npz")) | {"norm": r["mass_norm"]}
                     for r in sorted(rs, key=lambda r: r["name"])]
     any_p = next(iter(preds.values()))[0]
@@ -136,7 +144,7 @@ def main() -> None:
             tta = val_loss(p["val_p"].mean(0), p["val_mass"].mean(0), yv, mv, mu, sd)
             gain.append(plain - tta)
     use_tta = bool(np.mean(gain) > 0)
-    out["tta"] = {"rule": "keep TTA if it lowers the mean validation loss over all 30 runs",
+    out["tta"] = {"rule": f"keep TTA if it lowers the mean validation loss over all {len(gain)} runs",
                   "mean_val_loss_drop": float(np.mean(gain)), "runs_improved": int(np.sum(np.array(gain) > 0)),
                   "runs": len(gain), "used": use_tta}
     pick = (lambda a: a.mean(0)) if use_tta else (lambda a: a[0])
@@ -165,6 +173,9 @@ def main() -> None:
         boots[(k, sub)] = b
         row["single_ci95"] = {m: ci(v) for m, v in b.items()}
         row["_ens"] = (ep, em)
+        row["_seeds"] = [(pick(p["test_p"]), pick(p["test_mass"])) for p in ps]
+        row["_per_seed"] = {"auc": [roc_auc_score(yt, p["test_p"][0]) for p in ps],
+                            "mae_gev": [mass_metrics(p["test_mass"][0], mt)["mae_gev"] for p in ps]}
         table[(k, sub)] = row
 
     # 3. paired differences (seed means; test-sampling bootstrap) and DeLong on the ensembles
@@ -179,8 +190,17 @@ def main() -> None:
                 better = x > 0 if m in ("auc", "acc") else x < 0
                 d[m] = {"diff": float(table[(a, sub)]["single"][m] - table[(c, sub)]["single"][m]),
                         "ci95": ci(x), "p_not_better": float(1 - better.mean())}
-            dl = delong(yt, table[(a, sub)]["_ens"][0], table[(c, sub)]["_ens"][0])
-            d["delong_ensemble_auc"] = {"diff": dl[0], "se": dl[1], "p": dl[2]}
+            n = min(len(table[(a, sub)]["_seeds"]), len(table[(c, sub)]["_seeds"]))
+            ea, ec = (np.mean([q[0] for q in table[(x, sub)]["_seeds"][:n]], 0) for x in (a, c))
+            dl = delong(yt, ea, ec)
+            d["delong_ensemble_auc"] = {"diff": dl[0], "se": dl[1], "p": dl[2], "seeds_each": n}
+            sa, sc = table[(a, sub)]["_per_seed"], table[(c, sub)]["_per_seed"]
+            d["seed_rank"] = {
+                "seeds": [len(sa["auc"]), len(sc["auc"])],
+                "auc": {"pairs_a_better": int(sum(x > y for x in sa["auc"] for y in sc["auc"])),
+                        "p": float(mannwhitneyu(sa["auc"], sc["auc"], alternative="greater", method="exact").pvalue)},
+                "mae_gev": {"pairs_a_better": int(sum(x < y for x in sa["mae_gev"] for y in sc["mae_gev"])),
+                            "p": float(mannwhitneyu(sa["mae_gev"], sc["mae_gev"], alternative="less", method="exact").pvalue)}}
             diffs.append({"a": a, "b": c, "labels": SUBSETS[sub], **d})
     out["differences"] = diffs
 
@@ -205,13 +225,15 @@ def main() -> None:
                for k in ("l2vit_finetune-v2", "l2vit_scratch")}}
     out["mass_baselines"] = {"train_class_medians_gev": med, "overall": mb, "within_class": within}
     out["models"] = {f"{k}|{SUBSETS[s]}": {kk: vv for kk, vv in r.items() if not kk.startswith("_")}
+                     | {"per_seed_test": {m: [float(x) for x in v] for m, v in r["_per_seed"].items()}}
                      for (k, s), r in table.items()}
     (R / "stats.json").write_text(json.dumps(out, indent=2))
     write_md(out, table)
 
 
 SHORT = {"l2vit_finetune-v2": "v2 fine-tuned", "l2vit_finetune": "v1 fine-tuned",
-         "l2vit_scratch": "L²ViT scratch", "softmax_scratch": "softmax scratch"}
+         "l2vit_scratch": "L²ViT scratch", "softmax_scratch": "softmax scratch",
+         "l2vit_scratch-long": "L²ViT scratch, 60 ep."}
 
 
 def fp(p: float) -> str:
@@ -223,31 +245,35 @@ def write_md(out, table) -> None:
     L = ["## Test-set uncertainty (paired bootstrap over the 2,000 test jets, 10,000 resamples)", "",
          "Seed-mean of single models, plain predictions (the numbers in summary.md), with the 95% interval "
          "from test-set sampling alone.", "",
-         "| Model | Labels | ROC AUC [95% CI] | Mass MAE, GeV [95% CI] |", "|---|---|---|---|"]
+         "| Model | Labels | Seeds | ROC AUC [95% CI] | Mass MAE, GeV [95% CI] |", "|---|---|---|---|---|"]
     for (k, s), r in table.items():
         a, m = r["single"], r["single_ci95"]
-        L.append(f"| {LABEL[k]} | {SUBSETS[s]}% | {a['auc']:.4f} [{m['auc'][0]:.4f}, {m['auc'][1]:.4f}] | "
+        L.append(f"| {LABEL[k]} | {SUBSETS[s]}% | {r['ensemble']['seeds']} | {a['auc']:.4f} [{m['auc'][0]:.4f}, {m['auc'][1]:.4f}] | "
                  f"{a['mae_gev']:.2f} [{m['mae_gev'][0]:.2f}, {m['mae_gev'][1]:.2f}] |")
     L += ["", "## Paired differences (A − B, seed means)", "",
-          "`p` is the fraction of bootstrap resamples in which A is not better than B. DeLong compares the two "
-          "3-seed ensembles.", "",
-          "| A vs B | Labels | ΔAUC [95% CI], p | ΔMAE GeV [95% CI], p | DeLong ΔAUC (ensembles), p |",
-          "|---|---|---|---|---|"]
+          "`p` is the fraction of bootstrap resamples in which A is not better than B. DeLong compares two "
+          "seed ensembles of equal size (the first n seeds of each). Seeds: how many of the seed pairs A wins, "
+          "and the one-sided exact Mann-Whitney p over seeds.", "",
+          "| A vs B | Labels | ΔAUC [95% CI], p | ΔMAE GeV [95% CI], p | DeLong ΔAUC (n-seed ensembles), p | "
+          "Seeds: AUC wins, p | Seeds: MAE wins, p |",
+          "|---|---|---|---|---|---|---|"]
     for d in out["differences"]:
-        a, m, dl = d["auc"], d["mae_gev"], d["delong_ensemble_auc"]
+        a, m, dl, sr = d["auc"], d["mae_gev"], d["delong_ensemble_auc"], d["seed_rank"]
         L.append(f"| {SHORT[d['a']]} vs {SHORT[d['b']]} | {d['labels']}% | "
                  f"{a['diff']:+.4f} [{a['ci95'][0]:+.4f}, {a['ci95'][1]:+.4f}], {fp(a['p_not_better'])} | "
                  f"{m['diff']:+.2f} [{m['ci95'][0]:+.2f}, {m['ci95'][1]:+.2f}], {fp(m['p_not_better'])} | "
-                 f"{dl['diff']:+.4f} ± {dl['se']:.4f}, {fp(dl['p'])} |")
+                 f"{dl['diff']:+.4f} ± {dl['se']:.4f} (n={dl['seeds_each']}), {fp(dl['p'])} | "
+                 f"{sr['auc']['pairs_a_better']}/{np.prod(sr['seeds'])}, {sr['auc']['p']:.3f} | "
+                 f"{sr['mae_gev']['pairs_a_better']}/{np.prod(sr['seeds'])}, {sr['mae_gev']['p']:.3f} |")
     t = out["tta"]
-    L += ["", "## Flip TTA and the 3-seed ensemble", "",
+    L += ["", "## Flip TTA and the seed ensemble", "",
           f"TTA lowered the validation loss in {t['runs_improved']} of {t['runs']} runs (mean drop "
           f"{t['mean_val_loss_drop']:.4f}); used in the ensemble: {'yes' if t['used'] else 'no'}.", "",
-          "| Model | Labels | Single (seed mean) AUC / MAE | Single + TTA AUC / MAE | 3-seed ensemble AUC / acc / MAE / res. / R² |",
-          "|---|---|---|---|---|"]
+          "| Model | Labels | Seeds | Single (seed mean) AUC / MAE | Single + TTA AUC / MAE | Seed ensemble AUC / acc / MAE / res. / R² |",
+          "|---|---|---|---|---|---|"]
     for (k, s), r in table.items():
         a, b, e = r["single"], r["single_tta"], r["ensemble"]
-        L.append(f"| {LABEL[k]} | {SUBSETS[s]}% | {a['auc']:.4f} / {a['mae_gev']:.2f} | {b['auc']:.4f} / {b['mae_gev']:.2f} | "
+        L.append(f"| {LABEL[k]} | {SUBSETS[s]}% | {e['seeds']} | {a['auc']:.4f} / {a['mae_gev']:.2f} | {b['auc']:.4f} / {b['mae_gev']:.2f} | "
                  f"{e['auc']:.4f} / {e['acc']:.3f} / {e['mae_gev']:.2f} / {e['resolution']:.3f} / {e['r2']:.3f} |")
     mb = out["mass_baselines"]
     L += ["", "## Mass baselines that use the class (test split)", "",

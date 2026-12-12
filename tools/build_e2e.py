@@ -28,7 +28,7 @@ Train on 80% of the labelled jets and evaluate on the other 20%, without overfit
    pretext targets: the hidden pixels (v1), which turned out to teach almost nothing, and the energy of each hidden
    patch (v2), which works.
 4. Fine-tuning against training from scratch, on all labelled training jets and on 25% and 10% of them,
-   with 3 seeds each.
+   with 3 seeds each (5 for the two headline rows), plus checks that the scratch baseline is not under-trained.
 5. The released weights, re-evaluated here on the test split.
 
 **Protocol.** The 20% test split is fixed and stratified. 10% of the training 80% is a validation split: every
@@ -223,7 +223,8 @@ Both start from the same architecture and the same training jets, batches and au
   1e-4; the two new heads use 1e-3.
 
 AdamW (weight decay 0.05), cosine schedule with 5% warm-up, about 30 epochs (at least 450 steps). The checkpoint with
-the lowest validation loss is kept. Mean ± standard deviation over 3 seeds, on the 20% test split:
+the lowest validation loss is kept. Mean ± standard deviation over the seeds (5 for scratch and v2 with all labels,
+3 otherwise), on the 20% test split:
 """)
 
 code(r"""
@@ -300,31 +301,58 @@ md(r"""
 
 The ± above is the spread over seeds. The test split itself is a sample of 2,000 jets, which adds its own error.
 `e2e/stats.py` measures it from the saved predictions with a **paired bootstrap** (10,000 resamples of the test
-jets, every model scored on the same resample), and compares the 3-seed ensembles with **DeLong's test**.
+jets, every model scored on the same resample), compares seed ensembles of equal size with **DeLong's test**,
+and turns "every seed beats every seed" into a p-value with a one-sided exact **Mann-Whitney test over seeds**.
 
 It also asks whether the mass head does more than the obvious shortcut: say the class, then that class's median
 training mass.
 """)
 
 code(r"""
-display(Markdown((RES / "stats.md").read_text().split("## Flip TTA")[0].replace("## ", "#### ")
+txt_stats = (RES / "stats.md").read_text()
+display(Markdown(txt_stats.split("## Flip TTA")[0].replace("## ", "#### ")
                  + "#### Mass baselines" + (RES / "stats.md").read_text().split("## Mass baselines")[1].split("\n", 1)[1]))
 """)
 
 md(r"""
-## 8. Flip TTA and a 3-seed ensemble
+### Is the scratch baseline under-trained?
+
+A pretraining gain means little if the model it is compared with was not given a fair chance. Two checks, both
+decided on the validation split (`e2e/run_tier2.sh`):
+
+- **Learning rate.** Scratch was rerun at half and double its learning rate (seed 0). 1e-3, the value used
+  throughout, has the lowest validation loss of the three, so it was kept.
+- **Schedule length.** Scratch was rerun for 60 epochs instead of 30, at that learning rate, with 3 seeds.
+
+Two more seeds (3 and 4) were also added to both headline rows, so they compare 5 seeds with 5.
+""")
+
+code(r"""
+sweep = json.loads((RES / "scratch_lr_sweep.json").read_text())
+print("validation loss by scratch learning rate (seed 0):",
+      {k: round(v, 4) for k, v in sweep["val_loss"].items()}, "-> chosen:", sweep["chosen"])
+rows = [l for l in (RES / "summary.md").read_text().splitlines()[:2]] + [
+    l for l in (RES / "summary.md").read_text().splitlines()
+    if l.startswith(("| L²ViT, from scratch |", "| L²ViT, from scratch, 60", "| L²ViT, pretrained (v2")) and "| 100% |" in l]
+display(Markdown("\n".join(rows)))
+pairs = [l for l in txt_stats.splitlines() if "60 ep." in l]
+display(Markdown("\n".join(txt_stats.split("## Paired differences")[1].split("\n")[4:6] + pairs)))
+""")
+
+md(r"""
+## 8. Flip TTA and a seed ensemble
 
 Two standard inference-time additions, reported **next to** the single-model numbers, not instead of them.
 Averaging the four training flips (TTA) was kept only because it lowered the validation loss; the ensemble averages
-the three seeds of each setting. The ensemble's weights are in `weights/ensemble_v2/`; `predict.py` takes several
+all seeds of each setting. The ensemble's weights are in `weights/ensemble_v2/`; `predict.py` takes several
 `--weights` and `--tta`. Below, `predict.py` itself rebuilds the v2 ensemble's test numbers from those files.
 """)
 
 code(r"""
 st = json.loads((RES / "stats.json").read_text())
 print("TTA:", st["tta"])
-display(Markdown("| Model | Labels | Single (seed mean) AUC / MAE | Single + TTA AUC / MAE | 3-seed ensemble AUC / acc / MAE / res. / R² |\n"
-                 + (RES / "stats.md").read_text().split("|---|---|---|---|---|\n")[-1].split("\n\n")[0]))
+txt = (RES / "stats.md").read_text()
+display(Markdown(txt.split("## Flip TTA and the seed ensemble")[1].split("## Mass baselines")[0]))
 ens = [load(f, device) for f in sorted((W / "ensemble_v2").glob("*.pt"))]
 p, mass = predict(ens, jets, device, tta=True)
 mm = mass_metrics(mass, t["m"][test])
@@ -336,8 +364,11 @@ md(r"""
 ## 9. Discussion
 
 - **Pretraining with the right target helps at every label fraction.** With all labels, fine-tuning from the v2
-  backbone lowers the mass MAE from 18.06 to 16.66 GeV and raises the AUC from 0.956 to 0.963. At every fraction,
-  each v2 seed beats each scratch seed on both AUC and mass MAE.
+  backbone lowers the mass MAE from 17.96 to 16.63 GeV and raises the AUC from 0.956 to 0.964 (5 seeds each).
+  At every fraction, each v2 seed beats each scratch seed on both AUC and mass MAE.
+- **The baseline was given a fair chance.** Scratch's learning rate was the best of three on validation, and
+  doubling its schedule to 60 epochs moved it by +0.001 AUC and −0.17 GeV, neither significant. v2 still beats
+  the 60-epoch scratch model by +0.007 AUC and −1.16 GeV.
 - **It saves labels.** With 25% of the labels, v2 matches the scratch model trained on all of them in AUC and
   accuracy; with 10% it scores about what scratch does with 25%.
 - **The pretext target decides whether pretraining helps.** v1 (pixels) used the same data, architecture, masking
@@ -347,7 +378,7 @@ md(r"""
   that diagnostic on unlabelled jets alone, and run once with every other setting unchanged.
 - **Linear against softmax attention.** From scratch they classify equally well and L²ViT regresses the mass better,
   while its cost grows linearly with the number of tokens.
-- **Limitations.** Three seeds per setting and one pretraining run per target; the fine-tuning recipe was not tuned
+- **Limitations.** Three seeds for most settings and one pretraining run per target; the fine-tuning recipe was not tuned
   for v2; the mass response is pulled towards the mean of the training masses. The README lists the next steps.
 """)
 

@@ -1,9 +1,12 @@
 torch>=2.5
 torchvision>=0.20
 numpy
+scipy
+h5py>=3.10
 scikit-learn
 matplotlib
 jupyter
 nbformat
 sympy>=1.14
+deap>=1.4
 pytest

@@ -230,6 +230,7 @@ An isotropic **L²ViT** (Zheng et al., 2025): 5 × 5 patches give 625 tokens, wi
 - **Position encoding.** A 3 × 3 depthwise convolution at the start of every block (CPE), so there is no fixed-size position table.
 - **Heads.** Mean-pooled tokens feed a classification head (one logit) and a mass-regression head (MLP). The mass is standardised with the training subset's mean and standard deviation. The loss is BCE + Huber.
 - **Control: Softmax ViT.** The same scaffold with global softmax attention in every block and no LCM (1.24M parameters).
+- **Control: Softmax ViT + LCM.** The softmax ViT with the LCM after every second block, where L²ViT has it (1.28M parameters, the same as L²ViT). The only difference from L²ViT is then the attention.
 
 **Where this differs from the paper.** L²ViT was designed for 224 × 224 natural images. These choices adapt it to 125 × 125 jet images; the paper ablates some of them, so they are listed rather than hidden.
 
@@ -242,7 +243,7 @@ An isotropic **L²ViT** (Zheng et al., 2025): 5 × 5 patches give 625 tokens, wi
 | LCM | LN → DWConv 7 × 7 → GELU → BN → DWConv 7 × 7 | same | |
 | Position encoding | CPE (3 × 3 depthwise convolution) | same | |
 
-The softmax control drops the LCM as well as linear attention, so a difference between the two from-scratch models can come from either. The comparison is between the L²ViT design (linear attention with LCM) and a plain softmax ViT.
+The plain softmax control drops the LCM as well as linear attention, so a difference against it can come from either. The softmax + LCM control separates the two: it differs from L²ViT only in the attention.
 
 **BatchNorm on sparse images.** In the first run the validation AUC was 0.93 but the accuracy swung between 0.49 and 0.88 from one evaluation to the next. The cause was the LCM's BatchNorm: on images that are 98.8% empty, some of its channels have a running variance near 4e-4, so a small lag in the running mean is amplified about 50 times at evaluation. With batch statistics the accuracy was a steady 0.87. Two fixes were tried:
 - LayerNorm in place of BatchNorm removed the swing but learned several times more slowly;
@@ -292,6 +293,22 @@ The v2 target was then chosen from the diagnostic above, on unlabelled jets alon
 
 ![Pretraining against trivial predictors](results/e2e/pretrain.png)
 
+**Does the mask give the answer away?** ([run_tier3.sh](e2e/run_tier3.sh)) The energy-aware mask hides occupied patches six times as often as empty ones, so the mask itself is a rough map of where the jet deposited energy. Two controls, each pretrained once with every other setting unchanged:
+- **Mask only.** The same model and target, but the encoder sees an all-zero image: it can use only where the hidden patches are.
+- **Uniform masking.** Every patch is hidden with the same probability (0.36, the same expected number of hidden patches), so the mask carries no information about the jet. It is scored on the energy-aware validation masks too.
+
+| Held-out MSE on hidden patches (energy-aware masks, same 1,000 jets) | v2 target |
+|---|---|
+| Predict zero everywhere | 0.144 |
+| Mean of the visible neighbouring patches | 0.103 |
+| Mask only, trained 12 epochs | 0.0918 |
+| Uniform masking, trained 12 epochs | 0.0832 |
+| **Energy-aware masking (v2)** | **0.0762** |
+
+- **The mask does leak.** The mask-only model beats the neighbour average without seeing a single pixel. Of v2's fall from 0.144 to 0.0762, about three quarters can be reached from the mask pattern alone, so the pretraining loss overstates how much was learned from the jets.
+- **The jets still add to it.** v2 ends 17% below the mask-only model.
+- **The fine-tuning gain does not come from the leak.** Pretraining with uniform masking, where the mask holds nothing, gives the same gain with all labels (AUC 0.9633 against 0.9637, MAE 16.54 against 16.63 GeV; no significant difference). With 10% of the labels energy-aware masking is ahead (+0.004 AUC, −0.57 GeV, p < 0.05). The target is what makes pretraining work; the masking scheme helps a little when labels are scarce.
+
 ### Fine-tuning against training from scratch ([finetune.py](e2e/finetune.py))
 
 - **Shared setup.** Both runs use the same architecture, training jets, batches and augmentation (random flips in η and φ). Optimiser: AdamW (weight decay 0.05), cosine schedule with 5% warm-up, about 30 epochs (at least 450 steps). The checkpoint with the lowest validation loss is kept. 3 seeds each, 5 for the two headline rows (scratch and v2 with all labels).
@@ -307,14 +324,17 @@ Mean ± standard deviation over the seeds (5 for scratch and v2 with all labels,
 | L²ViT, from scratch | 100% | 0.885 ± 0.005 | 0.9558 ± 0.0020 | 17.96 ± 0.26 | 0.154 ± 0.004 | 0.728 ± 0.007 |
 | L²ViT, from scratch, 60 epochs | 100% | 0.887 ± 0.003 | 0.9568 ± 0.0011 | 17.79 ± 0.22 | 0.154 ± 0.005 | 0.731 ± 0.007 |
 | Softmax ViT, from scratch | 100% | 0.888 ± 0.004 | 0.9566 ± 0.0014 | 19.02 ± 0.40 | 0.164 ± 0.003 | 0.694 ± 0.016 |
+| Softmax ViT + LCM, from scratch | 100% | 0.890 ± 0.002 | 0.9579 ± 0.0009 | 17.83 ± 0.80 | 0.156 ± 0.009 | 0.732 ± 0.021 |
 | L²ViT, pretrained (v1: pixels) + fine-tuned | 100% | 0.887 ± 0.006 | 0.9539 ± 0.0016 | 18.51 ± 0.64 | 0.162 ± 0.006 | 0.717 ± 0.024 |
 | **L²ViT, pretrained (v2: patch energy) + fine-tuned** | 100% | **0.902 ± 0.004** | **0.9637 ± 0.0013** | **16.63 ± 0.44** | **0.142 ± 0.002** | **0.772 ± 0.016** |
+| L²ViT, pretrained (v2, uniform masking) + fine-tuned | 100% | 0.903 ± 0.004 | 0.9633 ± 0.0012 | 16.54 ± 0.45 | 0.143 ± 0.004 | 0.777 ± 0.012 |
 | L²ViT, from scratch | 25% | 0.876 ± 0.004 | 0.9440 ± 0.0012 | 20.60 ± 0.18 | 0.181 ± 0.004 | 0.654 ± 0.011 |
 | L²ViT, pretrained (v1) + fine-tuned | 25% | 0.870 ± 0.008 | 0.9407 ± 0.0033 | 21.41 ± 0.32 | 0.184 ± 0.005 | 0.632 ± 0.006 |
 | **L²ViT, pretrained (v2) + fine-tuned** | 25% | **0.895 ± 0.004** | **0.9567 ± 0.0024** | **18.70 ± 0.24** | **0.160 ± 0.003** | **0.713 ± 0.010** |
 | L²ViT, from scratch | 10% | 0.859 ± 0.003 | 0.9270 ± 0.0026 | 22.15 ± 0.38 | 0.195 ± 0.008 | 0.606 ± 0.007 |
 | L²ViT, pretrained (v1) + fine-tuned | 10% | 0.856 ± 0.009 | 0.9287 ± 0.0057 | 22.11 ± 0.32 | 0.194 ± 0.005 | 0.605 ± 0.009 |
 | **L²ViT, pretrained (v2) + fine-tuned** | 10% | **0.876 ± 0.003** | **0.9436 ± 0.0007** | **20.82 ± 0.13** | **0.181 ± 0.003** | **0.643 ± 0.004** |
+| L²ViT, pretrained (v2, uniform masking) + fine-tuned | 10% | 0.874 ± 0.003 | 0.9397 ± 0.0020 | 21.39 ± 0.35 | 0.186 ± 0.003 | 0.629 ± 0.015 |
 
 ![Label efficiency](results/e2e/label_efficiency.png)
 
@@ -349,6 +369,11 @@ The ± above is the spread over seeds. The test split is itself a sample of 2,00
 | v2 fine-tuned vs scratch, 60 epochs | 100% | 5 vs 3 | +0.0069 [+0.0033, +0.0107] | −1.16 [−1.53, −0.80] | p = 0.003 | 15/15 and 15/15, p = 0.018 |
 | v2 vs v1 fine-tuned | 100% | 5 vs 3 | +0.0098 [+0.0058, +0.0140] | −1.88 [−2.31, −1.46] | p < 0.001 | 15/15 and 15/15, p = 0.018 |
 | L²ViT scratch vs softmax scratch | 100% | 5 vs 3 | −0.0008 [−0.0039, +0.0023] | −1.06 [−1.44, −0.69] | p = 0.55 | 5/15 and 15/15 |
+| L²ViT scratch vs softmax + LCM scratch | 100% | 5 vs 3 | −0.0021 [−0.0044, +0.0002] | +0.13 [−0.10, +0.36] | p = 0.20 | 2/15 and 6/15 |
+| softmax + LCM vs softmax scratch | 100% | 3 vs 3 | +0.0013 [−0.0016, +0.0042] | −1.19 [−1.55, −0.84] | p = 0.09 | 7/9 and 8/9 |
+| v2 vs v2 with uniform masking | 100% | 5 vs 3 | +0.0004 [−0.0016, +0.0025] | +0.08 [−0.16, +0.33] | p = 0.76 | 9/15 and 8/15 |
+| v2 vs v2 with uniform masking | 10% | 3 vs 3 | +0.0039 [+0.0007, +0.0073] | −0.57 [−0.82, −0.31] | p = 0.037 | 9/9 and 9/9, p = 0.05 |
+| v2 with uniform masking vs scratch | 100% | 3 vs 5 | +0.0075 [+0.0040, +0.0111] | −1.42 [−1.78, −1.06] | p = 0.003 | 15/15 and 15/15, p = 0.018 |
 | v1 fine-tuned vs scratch | 100% | 3 vs 5 | −0.0019 [−0.0050, +0.0013] | +0.55 [+0.21, +0.89] | p = 0.005 (v1 worse) | 2/15 and 4/15 |
 
 Every interval for v2 against scratch excludes zero: v2 is behind in none of the 10,000 resamples, on either metric, at any label fraction. All rows, with the per-model intervals, are in [stats.md](results/e2e/stats.md).
@@ -371,19 +396,22 @@ Within each class, where the class median is the best constant, the model still 
 
 ### Flip TTA and a seed ensemble
 
-Two standard additions at inference time, reported **next to** the single-model numbers above, not instead of them. Test-time augmentation (TTA) averages the four flips used in training. It was kept because it lowered the validation loss in 33 of the 37 runs. The ensemble averages all seeds of a setting (5 for scratch and v2 with all labels, 3 otherwise). Neither choice looked at the test split.
+Two standard additions at inference time, reported **next to** the single-model numbers above, not instead of them. Test-time augmentation (TTA) averages the four flips used in training. It was kept because it lowered the validation loss in 41 of the 46 runs. The ensemble averages all seeds of a setting (5 for scratch and v2 with all labels, 3 otherwise). Neither choice looked at the test split.
 
 | Model | Labels | Single model (seed mean) AUC / MAE | + TTA | Seed ensemble + TTA: AUC / accuracy / MAE / resolution / R² |
 |---|---|---|---|---|
 | L²ViT, from scratch (5 seeds) | 100% | 0.9558 / 17.96 | 0.9577 / 17.72 | 0.9611 / 0.892 / 16.98 / 0.146 / 0.749 |
 | L²ViT, from scratch, 60 epochs (3 seeds) | 100% | 0.9568 / 17.79 | 0.9580 / 17.43 | 0.9612 / 0.893 / 16.84 / 0.145 / 0.752 |
 | Softmax ViT, from scratch | 100% | 0.9566 / 19.02 | 0.9577 / 18.92 | 0.9596 / 0.889 / 18.53 / 0.160 / 0.706 |
+| Softmax ViT + LCM, from scratch | 100% | 0.9579 / 17.83 | 0.9597 / 17.49 | 0.9620 / 0.892 / 16.96 / 0.148 / 0.752 |
 | L²ViT, pretrained (v1) + fine-tuned | 100% | 0.9539 / 18.51 | 0.9546 / 18.40 | 0.9561 / 0.888 / 18.10 / 0.159 / 0.727 |
 | **L²ViT, pretrained (v2) + fine-tuned (5 seeds)** | 100% | **0.9637 / 16.63** | **0.9648 / 16.46** | **0.9669 / 0.909 / 15.95 / 0.135 / 0.788** |
+| L²ViT, pretrained (v2, uniform masking) + fine-tuned | 100% | 0.9633 / 16.54 | 0.9639 / 16.30 | 0.9658 / 0.906 / 15.86 / 0.137 / 0.790 |
 | L²ViT, from scratch | 25% | 0.9440 / 20.60 | 0.9462 / 20.34 | 0.9491 / 0.879 / 19.83 / 0.170 / 0.674 |
 | **L²ViT, pretrained (v2) + fine-tuned** | 25% | **0.9567 / 18.70** | **0.9575 / 18.54** | **0.9596 / 0.899 / 18.09 / 0.155 / 0.727** |
 | L²ViT, from scratch | 10% | 0.9270 / 22.15 | 0.9306 / 21.92 | 0.9356 / 0.867 / 21.33 / 0.188 / 0.627 |
 | **L²ViT, pretrained (v2) + fine-tuned** | 10% | **0.9436 / 20.82** | **0.9446 / 20.67** | **0.9468 / 0.879 / 20.19 / 0.172 / 0.659** |
+| L²ViT, pretrained (v2, uniform masking) + fine-tuned | 10% | 0.9397 / 21.39 | 0.9398 / 21.29 | 0.9434 / 0.882 / 20.60 / 0.180 / 0.649 |
 
 The ensemble helps every setting (AUC +0.002 to +0.009, MAE −0.3 to −1.0 GeV) and leaves the ranking unchanged. It helps the weaker models a little more, so the v2 gain over scratch narrows (100% labels, 5-seed ensembles: ΔAUC +0.0058, ΔMAE −1.03 GeV) and stays significant (DeLong p < 0.001). The v2 ensemble is five 1.28M-parameter models, 6.4M parameters in all.
 
@@ -394,14 +422,16 @@ The ensemble helps every setting (AUC +0.002 to +0.009, MAE −0.3 to −1.0 GeV
 - **It saves labels.** With 25% of the labels (1,800 jets), v2 matches the scratch model trained on all 7,200 in AUC (0.957 against 0.956) and accuracy (0.895 against 0.885), and comes within 0.8 GeV of it on mass. With 10% (720 jets) it scores about what scratch does with 25%.
 - **The pretext target decides whether pretraining helps.** v1 used the same data, architecture, masking and schedule and gave nothing. A loss curve that falls steeply is not evidence of learning on images this sparse; it has to be read against a predictor that ignores the context.
 - **The mass head learns more than the class.** Telling the class apart and quoting its median mass gives an MAE of 25.6 GeV at best; the model reaches 16.6, and within each class it still explains 48–72% of the mass variance.
-- **Linear against softmax attention.** From scratch, L²ViT and the softmax ViT classify equally well (AUC 0.956 and 0.957, no significant difference), and L²ViT regresses the mass better (17.96 against 19.02 GeV, p < 0.001). The softmax control has no LCM, so this credits the L²ViT design as a whole, not linear attention alone. At 625 tokens they cost about the same; at 2,025 tokens L²ViT is 3.7 times faster, and from 3,025 tokens softmax attention does not fit in 16 GB.
+- **Linear attention matches softmax attention at the same size, and costs far less.** L²ViT regresses the mass better than the plain softmax ViT (17.96 against 19.02 GeV, p < 0.001), but the LCM explains that: adding it to the softmax ViT gives 17.83 GeV, and L²ViT against softmax + LCM, both 1.28M parameters, shows no significant difference on either metric (ΔAUC −0.002, ΔMAE +0.13 GeV). At 625 tokens they cost about the same; at 2,025 tokens L²ViT is 3.7 times faster, and from 3,025 tokens softmax attention does not fit in 16 GB. The case for linear attention here is cost, not accuracy.
+- **The target, not the mask, drives the pretraining gain.** The energy-aware mask leaks where the energy is, but uniform masking gives the same fine-tuning gain with all labels.
 - **Where the mass is hard.** Every model over-predicts light jets (+12 to +19% at 75 GeV) and under-predicts heavy ones (−8 to −11% at 210 GeV), the usual pull towards the mean of the training masses. The resolution is worst near 130 GeV, where the two classes overlap; v2 narrows it (0.17 against 0.21 from scratch, seed 0).
 
 ### Limitations and next steps
 
 - Five seeds for the headline rows, three elsewhere, and one pretraining run per target. The gains are significant against test-set sampling (paired bootstrap) and across seeds, but the pretraining itself was not repeated with other seeds.
 - The scratch learning-rate sweep used one seed, and the schedule check stopped at 60 epochs. Neither moved scratch much, so a wider search is unlikely to close the gap, but it was not run.
-- The energy-aware mask is itself a map of which patches are occupied, so part of what pretraining learns may come from the mask pattern. A run with uniform masking, and a predictor that sees only the mask, would separate the two.
+- The pretraining loss is inflated by the energy-aware mask: about three quarters of its fall can be reached from the mask alone. The fine-tuning gain does not depend on it (uniform masking gives the same gain), but the pretraining loss should be read against the mask-only line, not against zero.
+- The cost advantage of linear attention was measured, but no model was trained above 625 tokens, where it would matter.
 - The fine-tuning recipe (backbone learning rate 1e-4, 30 epochs) was fixed in advance and not tuned for v2. Layer-wise learning-rate decay or a longer schedule may help further.
 - The mass response is biased towards the mean. A calibration fitted on the validation split, or a loss that weights the mass range evenly, would address it.
 - **Next:** use the cost advantage of linear attention for finer patches (2,025 or more tokens) that keep more jet substructure; combine the energy target with a hit-occupancy target; pretrain longer and on more unlabelled jets; check the released weights on the independent sample.
@@ -428,6 +458,7 @@ python e2e/data.py                    # caches, checks, splits (m and pT are rea
 bash e2e/run_all.sh                   # v1 pretraining and 21 runs, resumable
 bash e2e/run_v2.sh                    # v2 pretraining and its 9 runs (about 13 h in all on an Apple M5 GPU)
 bash e2e/run_tier2.sh                 # scratch LR sweep, 60-epoch scratch, seeds 3 and 4 for the headline rows
+bash e2e/run_tier3.sh                 # softmax + LCM control, uniform-mask and mask-only pretraining
 python e2e/mim_baselines.py           # trivial predictors for the pretraining losses
 python e2e/infer_all.py && python e2e/stats.py   # predictions with TTA, bootstrap, DeLong, baselines, ensemble
 python e2e/benchmark_cost.py          # cost against tokens

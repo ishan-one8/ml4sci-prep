@@ -25,10 +25,12 @@ BLUE, ORANGE, GREY, INK, MUTED, GRID = "#257de0", "#f47230", "#9c9c9c", "#191919
 LIGHT_BLUE = "#9cc3ee"
 LABEL = {"l2vit_scratch": "L²ViT, from scratch", "l2vit_scratch-long": "L²ViT, from scratch, 60 epochs",
          "softmax_scratch": "Softmax ViT, from scratch",
+         "softmax-lcm_scratch": "Softmax ViT + LCM, from scratch",
          "l2vit_finetune": "L²ViT, pretrained (v1: pixels) + fine-tuned",
-         "l2vit_finetune-v2": "L²ViT, pretrained (v2: patch energy) + fine-tuned"}
+         "l2vit_finetune-v2": "L²ViT, pretrained (v2: patch energy) + fine-tuned",
+         "l2vit_finetune-v2-uniform": "L²ViT, pretrained (v2, uniform masking) + fine-tuned"}
 COLOR = {"l2vit_finetune-v2": BLUE, "l2vit_finetune": LIGHT_BLUE, "l2vit_scratch": ORANGE, "softmax_scratch": GREY,
-         "l2vit_scratch-long": "#b85a1f"}
+         "l2vit_scratch-long": "#b85a1f", "softmax-lcm_scratch": "#5f5f5f", "l2vit_finetune-v2-uniform": "#1b5fae"}
 MAIN = ["l2vit_scratch", "softmax_scratch", "l2vit_finetune", "l2vit_finetune-v2"]   # released and plotted
 # Tuning runs (scratch learning-rate sweep, e2e/run_tier2.sh) are not models of their own: they are
 # summarised in scratch_lr_sweep.json and left out of every table.

@@ -14,7 +14,8 @@ image modelling can work patch by patch:
   before every evaluation (see recalibrate_bn).
 
 `SoftmaxViT` is the control: the same scaffold with global softmax attention
-in every block and no LCM.
+in every block and no LCM. `softmax-lcm` adds the LCM after the same blocks
+as in L²ViT (every second block), so that the two differ only in attention.
 """
 
 from __future__ import annotations
@@ -186,14 +187,14 @@ class DropPath(nn.Module):
 
 
 class Block(nn.Module):
-    def __init__(self, dim: int, heads: int, kind: str, drop_path: float = 0.0):
+    def __init__(self, dim: int, heads: int, kind: str, drop_path: float = 0.0, lcm: bool | None = None):
         super().__init__()
         self.cpe = CPE(dim)
         self.norm1 = nn.LayerNorm(dim)
         self.attn = {"lwa": lambda: WindowAttention(dim, heads),
                      "lga": lambda: LinearAttention(dim, heads),
                      "softmax": lambda: GlobalSoftmaxAttention(dim, heads)}[kind]()
-        self.lcm = LCM(dim) if kind == "lga" else nn.Identity()
+        self.lcm = LCM(dim) if (kind == "lga" if lcm is None else lcm) else nn.Identity()
         self.norm2 = nn.LayerNorm(dim)
         self.mlp = nn.Sequential(nn.Linear(dim, 4 * dim), nn.GELU(), nn.Linear(4 * dim, dim))
         self.dp = DropPath(drop_path)
@@ -206,7 +207,8 @@ class Block(nn.Module):
 
 
 class Backbone(nn.Module):
-    """Patch embedding + blocks. kinds: 'l2vit' (LWA/LGA alternating) or 'softmax'."""
+    """Patch embedding + blocks. kinds: 'l2vit' (LWA/LGA alternating), 'softmax', or
+    'softmax-lcm' (softmax everywhere, LCM after every second block as in L²ViT)."""
 
     def __init__(self, kind: str = "l2vit", dim: int = 128, depth: int = 6, heads: int = 4,
                  drop_path: float = 0.1):
@@ -215,9 +217,11 @@ class Backbone(nn.Module):
         self.embed = nn.Conv2d(IN_CH, dim, PATCH, stride=PATCH)
         self.mask_token = nn.Parameter(torch.zeros(1, 1, dim))
         nn.init.trunc_normal_(self.mask_token, std=0.02)
+        assert kind in ("l2vit", "softmax", "softmax-lcm"), kind
         kinds = (["lwa", "lga"] * depth)[:depth] if kind == "l2vit" else ["softmax"] * depth
+        lcms = [i % 2 == 1 for i in range(depth)] if kind == "softmax-lcm" else [None] * depth
         rates = torch.linspace(0, drop_path, depth).tolist()
-        self.blocks = nn.ModuleList(Block(dim, heads, k, r) for k, r in zip(kinds, rates))
+        self.blocks = nn.ModuleList(Block(dim, heads, k, r, c) for k, r, c in zip(kinds, rates, lcms))
         self.norm = nn.LayerNorm(dim)
         self.apply(self._init)
 
@@ -284,8 +288,10 @@ class MIMModel(nn.Module):
         energy = F.avg_pool2d(img.float(), PATCH) * (PATCH * PATCH)                  # (B, 8, 25, 25)
         return torch.log1p(energy).flatten(2).transpose(1, 2)                        # (B, 625, 8)
 
-    def forward(self, img, mask):
-        pred = self.decoder(self.backbone(img, mask)).float()
+    def forward(self, img, mask, encoder_input=None):
+        """encoder_input: what the encoder sees (default img). The mask-only control
+        passes zeros, so the only information left is which patches are hidden."""
+        pred = self.decoder(self.backbone(img if encoder_input is None else encoder_input, mask)).float()
         diff = pred - self.targets(img).float()
         err = (diff.abs() if self.target == "pixels" else diff.square()).mean(-1)   # per patch
         return (err * mask).sum() / mask.sum().clamp(min=1)

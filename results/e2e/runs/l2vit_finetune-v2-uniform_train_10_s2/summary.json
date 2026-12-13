@@ -1,0 +1,50 @@
+{
+  "name": "l2vit_finetune-v2-uniform_train_10_s2",
+  "args": {
+    "data": "/Users/ishansharma/ml4sci-data/e2e",
+    "mode": "finetune",
+    "arch": "l2vit",
+    "pretrained": "results/e2e/pretrain_v2_uniform/backbone.pt",
+    "subset": "train_10",
+    "seed": "2",
+    "steps": "None",
+    "batch": "128",
+    "micro": "None",
+    "lr": "None",
+    "lr_backbone": "0.0001",
+    "evals": "30",
+    "tag": "v2-uniform",
+    "splits": "results/e2e/splits.json",
+    "out": "results/e2e/runs"
+  },
+  "steps": 450,
+  "params": 1280642,
+  "mass_norm": [
+    142.6361083984375,
+    51.67802047729492
+  ],
+  "best_val_step": 195,
+  "val": {
+    "loss": 0.4475545734167099,
+    "bce": 0.29820555448532104,
+    "huber": 0.14934901893138885,
+    "acc": 0.8825,
+    "auc": 0.9425177746234031,
+    "mae_gev": 21.378517150878906,
+    "resolution": 0.1837510061264038,
+    "bias": 0.0223463186994195,
+    "r2": 0.6618497371673584
+  },
+  "test": {
+    "loss": 0.4467760920524597,
+    "bce": 0.30447474122047424,
+    "huber": 0.14230135083198547,
+    "acc": 0.8755,
+    "auc": 0.9414877969710553,
+    "mae_gev": 20.984085083007812,
+    "resolution": 0.18643282622098917,
+    "bias": 0.02316135261207819,
+    "r2": 0.6453735828399658
+  },
+  "minutes": 8.311291599273682
+}

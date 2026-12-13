@@ -1,0 +1,50 @@
+{
+  "name": "softmax-lcm_scratch_train_s2",
+  "args": {
+    "data": "/Users/ishansharma/ml4sci-data/e2e",
+    "mode": "scratch",
+    "arch": "softmax-lcm",
+    "pretrained": "None",
+    "subset": "train",
+    "seed": "2",
+    "steps": "None",
+    "batch": "128",
+    "micro": "32",
+    "lr": "None",
+    "lr_backbone": "0.0001",
+    "evals": "30",
+    "tag": "",
+    "splits": "results/e2e/splits.json",
+    "out": "results/e2e/runs"
+  },
+  "steps": 1688,
+  "params": 1280642,
+  "mass_norm": [
+    142.82911682128906,
+    51.099666595458984
+  ],
+  "best_val_step": 280,
+  "val": {
+    "loss": 0.3745560348033905,
+    "bce": 0.25277674198150635,
+    "huber": 0.12177929282188416,
+    "acc": 0.89625,
+    "auc": 0.95812880270637,
+    "mae_gev": 19.04745101928711,
+    "resolution": 0.16930048882961274,
+    "bias": 0.027855760417878628,
+    "r2": 0.7295660972595215
+  },
+  "test": {
+    "loss": 0.3782232105731964,
+    "bce": 0.26191747188568115,
+    "huber": 0.11630573868751526,
+    "acc": 0.8885,
+    "auc": 0.9573699450883709,
+    "mae_gev": 18.709436416625977,
+    "resolution": 0.16625071272253988,
+    "bias": 0.02934376522898674,
+    "r2": 0.7104213237762451
+  },
+  "minutes": 51.337044298648834
+}

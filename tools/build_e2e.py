@@ -116,8 +116,9 @@ is linear in the number of tokens.
   convolutions) that sharpens the spread-out global attention.
 
 Every block starts with a 3 × 3 depthwise convolution as the position encoding, so the model has no fixed-size
-position table. The model is isotropic (625 tokens at width 128 throughout, 6 blocks). The control replaces every
-attention layer with global softmax attention and keeps everything else.
+position table. The model is isotropic (625 tokens at width 128 throughout, 6 blocks). The first control replaces
+every attention layer with global softmax attention and drops the LCM. A second control, softmax + LCM, keeps the LCM
+where L²ViT has it, so it differs from L²ViT only in the attention (both 1.28M parameters).
 
 **Heads.** Mean-pooled tokens feed a classification head (one logit) and a regression head (an MLP for the mass,
 standardised with the training subset's mean and standard deviation). The loss is BCE + Huber.
@@ -171,6 +172,31 @@ for src in ("pretrain", "pretrain_v2"):
     print(src, {k: cfg.get(k, "pixels") for k in ("target", "epochs", "lr", "batch", "p_signal", "p_empty", "steps")},
           f"final held-out loss {final:.5f}")
 print({k: round(v, 5) if isinstance(v, float) else v for k, v in base.items()})
+""")
+
+md(r"""
+**Does the mask give the answer away?** The energy-aware mask hides occupied patches six times as often as empty
+ones, so the mask is itself a rough map of where the energy is. Two controls test this: a model that sees only the
+mask (an all-zero image), and pretraining with uniform masking (every patch hidden with probability 0.36), scored on
+the same energy-aware validation masks.
+""")
+
+code(r"""
+rows = [("Predict zero everywhere", base["energy_zero"]),
+        ("Mean of the visible neighbouring patches", base["energy_neighbour_mean"])]
+for src, name in [("pretrain_v2_maskonly", "Mask only (encoder sees zeros)"),
+                  ("pretrain_v2_uniform", "Uniform masking"),
+                  ("pretrain_v2", "Energy-aware masking (v2)")]:
+    last = json.loads((RES / f"{src}/log.json").read_text())[-1]
+    rows.append((name, last.get("val_energy_mask", last["val_l1"])))
+display(Markdown("| Predictor | Held-out MSE, energy-aware masks |\n|---|---|\n"
+                 + "\n".join(f"| {n} | {v:.4f} |" for n, v in rows)))
+""")
+
+md(r"""
+The mask does leak: without a single pixel, the mask-only model beats the neighbour average, and about three
+quarters of v2's fall from predicting zero can be reached from the mask alone. The jets still add to it (v2 ends 17%
+below mask-only), and section 5 shows the fine-tuning gain does not depend on the leak.
 """)
 
 code(r"""
@@ -262,11 +288,11 @@ summ = json.loads((RES / "summary.json").read_text())
 rows = []
 for sub, pct in [("train_10", "10%"), ("train_25", "25%"), ("train", "100%")]:
     cells_ = [pct]
-    for key in ("l2vit_scratch", "l2vit_finetune", "l2vit_finetune-v2"):
+    for key in ("l2vit_scratch", "l2vit_finetune", "l2vit_finetune-v2", "l2vit_finetune-v2-uniform"):
         r = summ.get(f"{key}/{sub}")
         cells_.append(f"{np.mean(r['auc']):.4f} / {np.mean(r['mae_gev']):.2f}" if r else "–")
     rows.append("| " + " | ".join(cells_) + " |")
-display(Markdown("| Labels | Scratch (AUC / MAE GeV) | v1 pretrained | v2 pretrained |\n|---|---|---|---|\n" + "\n".join(rows)))
+display(Markdown("| Labels | Scratch (AUC / MAE GeV) | v1 pretrained | v2 pretrained | v2, uniform masking |\n|---|---|---|---|---|\n" + "\n".join(rows)))
 """)
 
 code(r"""
@@ -376,9 +402,14 @@ md(r"""
   falling loss curve was mostly the model learning to output zeros. Reading the loss against trivial predictors
   exposed this, and pointed to the dense patch-energy target. v2 was designed after the v1 results were known, from
   that diagnostic on unlabelled jets alone, and run once with every other setting unchanged.
-- **Linear against softmax attention.** From scratch they classify equally well and L²ViT regresses the mass better,
-  while its cost grows linearly with the number of tokens.
-- **Limitations.** Three seeds for most settings and one pretraining run per target; the fine-tuning recipe was not tuned
+- **The target, not the mask, drives the pretraining gain.** Uniform masking, where the mask holds no information
+  about the jet, gives the same gain with all labels (AUC 0.963, MAE 16.54 GeV); energy-aware masking is ahead only
+  with 10% of the labels (+0.004 AUC, −0.57 GeV).
+- **Linear attention matches softmax at the same size, and costs far less.** L²ViT's mass advantage over the plain
+  softmax ViT comes from the LCM: softmax + LCM reaches 17.83 GeV, and against it L²ViT shows no significant
+  difference on either metric. The case for linear attention is cost: 3.7 times faster at 2,025 tokens, and softmax
+  does not fit in 16 GB from 3,025 tokens.
+- **Limitations.** Three seeds for most settings and one pretraining run per setting; the fine-tuning recipe was not tuned
   for v2; the mass response is pulled towards the mean of the training masses. The README lists the next steps.
 """)
 

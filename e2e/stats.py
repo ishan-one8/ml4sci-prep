@@ -42,7 +42,9 @@ B = 10_000
 PAIRS = [("l2vit_finetune-v2", "l2vit_scratch"), ("l2vit_finetune-v2", "l2vit_finetune"),
          ("l2vit_finetune-v2", "softmax_scratch"), ("l2vit_scratch", "softmax_scratch"),
          ("l2vit_finetune", "l2vit_scratch"), ("l2vit_finetune-v2", "l2vit_scratch-long"),
-         ("l2vit_scratch-long", "l2vit_scratch")]
+         ("l2vit_scratch-long", "l2vit_scratch"),
+         ("l2vit_scratch", "softmax-lcm_scratch"), ("softmax-lcm_scratch", "softmax_scratch"),
+         ("l2vit_finetune-v2", "l2vit_finetune-v2-uniform"), ("l2vit_finetune-v2-uniform", "l2vit_scratch")]
 
 
 # ------------------------------------------------------------ weighted (bootstrap) metrics
@@ -233,7 +235,8 @@ def main() -> None:
 
 SHORT = {"l2vit_finetune-v2": "v2 fine-tuned", "l2vit_finetune": "v1 fine-tuned",
          "l2vit_scratch": "L²ViT scratch", "softmax_scratch": "softmax scratch",
-         "l2vit_scratch-long": "L²ViT scratch, 60 ep."}
+         "l2vit_scratch-long": "L²ViT scratch, 60 ep.", "softmax-lcm_scratch": "softmax + LCM scratch",
+         "l2vit_finetune-v2-uniform": "v2 uniform-mask fine-tuned"}
 
 
 def fp(p: float) -> str:

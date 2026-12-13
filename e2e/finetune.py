@@ -71,7 +71,7 @@ def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--data", type=Path, default=Path("~/ml4sci-data/e2e"))
     ap.add_argument("--mode", choices=["scratch", "finetune"], required=True)
-    ap.add_argument("--arch", choices=["l2vit", "softmax"], default="l2vit")
+    ap.add_argument("--arch", choices=["l2vit", "softmax", "softmax-lcm"], default="l2vit")
     ap.add_argument("--pretrained", type=Path)
     ap.add_argument("--subset", default="train", help="train, train_25 or train_10")
     ap.add_argument("--seed", type=int, default=0)

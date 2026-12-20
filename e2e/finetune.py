@@ -73,6 +73,10 @@ def main() -> None:
     ap.add_argument("--mode", choices=["scratch", "finetune"], required=True)
     ap.add_argument("--arch", choices=["l2vit", "softmax", "softmax-lcm"], default="l2vit")
     ap.add_argument("--pretrained", type=Path)
+    ap.add_argument("--dim", type=int, default=128, help="model width (scaling study; 128 is the 1.26M model)")
+    ap.add_argument("--depth", type=int, default=6)
+    ap.add_argument("--heads", type=int, default=4)
+    ap.add_argument("--patch", type=int, default=5, help="patch side in pixels; must match the pretrained backbone")
     ap.add_argument("--subset", default="train", help="train, train_25 or train_10")
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--steps", type=int, default=None, help="default: ~30 epochs of the subset, at least 450")
@@ -102,7 +106,7 @@ def main() -> None:
     te = torch.tensor(splits["test"], device=device)
     m_mu, m_sd = Mz[tr].mean().item(), Mz[tr].std().item()   # training subset only
 
-    model = JetModel(Backbone(args.arch)).to(device)
+    model = JetModel(Backbone(args.arch, dim=args.dim, depth=args.depth, heads=args.heads, patch=args.patch)).to(device)
     if args.mode == "finetune":
         state = torch.load(args.pretrained, map_location=device)
         missing, unexpected = model.backbone.load_state_dict(state, strict=False)
@@ -120,7 +124,7 @@ def main() -> None:
     steps = args.steps or max(450, round(30 * len(tr) / args.batch))
     warm = max(1, steps // 20)
     every = max(1, steps // args.evals)
-    name = f"{args.arch}_{args.mode}{'-' + args.tag if args.tag else ''}_{args.subset}_s{args.seed}"
+    name = f"{args.arch}{'_p' + str(args.patch) if args.patch != 5 else ''}_{args.mode}{'-' + args.tag if args.tag else ''}_{args.subset}_s{args.seed}"
     out = args.out / name
     out.mkdir(parents=True, exist_ok=True)
     print(f"{name}: {n_params(model) / 1e6:.2f}M params, {len(tr)} train jets, {steps} steps", flush=True)
@@ -173,7 +177,7 @@ def main() -> None:
                "val": val, "test": test, "minutes": (time.time() - start) / 60}
     (out / "summary.json").write_text(json.dumps(summary, indent=2))
     (out / "log.json").write_text(json.dumps(log))
-    torch.save({"state_dict": model.state_dict(), "arch": args.arch, "m_mu": m_mu, "m_sd": m_sd}, out / "model.pt")
+    torch.save({"state_dict": model.state_dict(), "arch": args.arch, "patch": args.patch, "m_mu": m_mu, "m_sd": m_sd}, out / "model.pt")
     print("TEST", {k: round(v, 4) for k, v in test.items()}, flush=True)
 
 

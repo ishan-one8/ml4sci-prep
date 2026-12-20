@@ -14,3 +14,16 @@
 | L²ViT, pretrained (v2: patch energy) + fine-tuned | 10% | 3 | 0.8758 ± 0.0033 | 0.9436 ± 0.0007 | 20.82 ± 0.13 | 0.181 ± 0.003 | 0.006 ± 0.017 | 0.643 ± 0.004 |
 | L²ViT, pretrained (v2, uniform masking) + fine-tuned | 100% | 3 | 0.9028 ± 0.0038 | 0.9633 ± 0.0012 | 16.54 ± 0.45 | 0.143 ± 0.004 | 0.007 ± 0.008 | 0.777 ± 0.012 |
 | L²ViT, pretrained (v2, uniform masking) + fine-tuned | 10% | 3 | 0.8738 ± 0.0025 | 0.9397 ± 0.0020 | 21.39 ± 0.35 | 0.186 ± 0.003 | 0.005 ± 0.018 | 0.629 ± 0.015 |
+| L²ViT, pretrained (v2, uniform masking, occupied weight 6) + fine-tuned | 100% | 3 | 0.9015 ± 0.0033 | 0.9635 ± 0.0009 | 16.96 ± 0.21 | 0.143 ± 0.003 | -0.006 ± 0.010 | 0.761 ± 0.015 |
+| L²ViT, pretrained (v2, uniform masking, occupied weight 6) + fine-tuned | 10% | 3 | 0.8650 ± 0.0130 | 0.9340 ± 0.0071 | 22.04 ± 0.63 | 0.193 ± 0.007 | 0.003 ± 0.020 | 0.608 ± 0.021 |
+| L²ViT, pretrained (v2, uniform masking 0.6, occupied weight 6) + fine-tuned | 100% | 3 | 0.9027 ± 0.0003 | 0.9644 ± 0.0006 | 16.63 ± 0.16 | 0.143 ± 0.001 | 0.003 ± 0.007 | 0.771 ± 0.005 |
+| L²ViT, pretrained (v2, uniform masking 0.6, occupied weight 6) + fine-tuned | 10% | 3 | 0.8753 ± 0.0069 | 0.9428 ± 0.0033 | 20.72 ± 0.43 | 0.176 ± 0.007 | -0.013 ± 0.022 | 0.637 ± 0.011 |
+| L²ViT, pretrained (v2, 20k unlabelled jets) + fine-tuned | 10% | 3 | 0.8837 ± 0.0043 | 0.9495 ± 0.0023 | 20.62 ± 0.36 | 0.175 ± 0.009 | 0.002 ± 0.035 | 0.647 ± 0.006 |
+| L²ViT, pretrained (v2, 6k unlabelled jets) + fine-tuned | 100% | 3 | 0.9012 ± 0.0060 | 0.9636 ± 0.0004 | 16.73 ± 0.25 | 0.140 ± 0.004 | -0.013 ± 0.018 | 0.766 ± 0.008 |
+| L²ViT, pretrained (v2, 6k unlabelled jets) + fine-tuned | 10% | 3 | 0.8775 ± 0.0036 | 0.9464 ± 0.0016 | 20.82 ± 0.37 | 0.183 ± 0.006 | 0.008 ± 0.009 | 0.650 ± 0.012 |
+| L²ViT, 3×3 patches, pretrained (uniform 0.6, occupied weight 6) + fine-tuned | 100% | 3 | 0.8998 ± 0.0016 | 0.9633 ± 0.0015 | 17.45 ± 0.43 | 0.151 ± 0.001 | 0.002 ± 0.022 | 0.749 ± 0.016 |
+| L²ViT, 3×3 patches, pretrained (uniform 0.6, occupied weight 6) + fine-tuned | 10% | 3 | 0.8750 ± 0.0095 | 0.9412 ± 0.0080 | 21.05 ± 0.58 | 0.182 ± 0.006 | 0.001 ± 0.013 | 0.638 ± 0.011 |
+| L²ViT-M (6.5M), from scratch | 100% | 3 | 0.8923 ± 0.0015 | 0.9562 ± 0.0013 | 18.27 ± 0.45 | 0.158 ± 0.002 | 0.012 ± 0.022 | 0.722 ± 0.019 |
+| L²ViT-M (6.5M), from scratch | 10% | 3 | 0.8515 ± 0.0084 | 0.9206 ± 0.0046 | 23.14 ± 0.48 | 0.208 ± 0.006 | 0.017 ± 0.011 | 0.579 ± 0.013 |
+| L²ViT-M (6.5M), pretrained (uniform 0.6, occupied weight 6) + fine-tuned | 100% | 3 | 0.9042 ± 0.0023 | 0.9658 ± 0.0013 | 16.81 ± 0.35 | 0.145 ± 0.001 | 0.004 ± 0.017 | 0.778 ± 0.012 |
+| L²ViT-M (6.5M), pretrained (uniform 0.6, occupied weight 6) + fine-tuned | 10% | 3 | 0.8830 ± 0.0020 | 0.9496 ± 0.0025 | 20.56 ± 1.24 | 0.181 ± 0.021 | -0.002 ± 0.031 | 0.658 ± 0.031 |

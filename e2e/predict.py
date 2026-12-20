@@ -53,7 +53,7 @@ def check_input(x: np.ndarray) -> None:
 
 def load(weights: Path, device: str) -> tuple[JetModel, float, float]:
     ck = torch.load(weights, map_location=device)
-    model = JetModel(Backbone(ck["arch"])).to(device)
+    model = JetModel(Backbone(ck["arch"], patch=ck.get("patch", 5))).to(device)
     model.load_state_dict(ck["state_dict"])
     return model.eval(), ck["m_mu"], ck["m_sd"]
 

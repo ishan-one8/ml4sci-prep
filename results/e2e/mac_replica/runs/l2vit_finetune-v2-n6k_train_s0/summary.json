@@ -1,0 +1,54 @@
+{
+  "name": "l2vit_finetune-v2-n6k_train_s0",
+  "args": {
+    "data": "/Users/ishansharma/ml4sci-data/e2e",
+    "mode": "finetune",
+    "arch": "l2vit",
+    "pretrained": "results/e2e/pretrain_v2-n6k/backbone.pt",
+    "dim": "128",
+    "depth": "6",
+    "heads": "4",
+    "patch": "5",
+    "subset": "train",
+    "seed": "0",
+    "steps": "None",
+    "batch": "128",
+    "micro": "None",
+    "lr": "None",
+    "lr_backbone": "0.0001",
+    "evals": "30",
+    "tag": "v2-n6k",
+    "splits": "results/e2e/splits.json",
+    "out": "results/e2e/runs"
+  },
+  "steps": 1688,
+  "params": 1280642,
+  "mass_norm": [
+    142.82911682128906,
+    51.099666595458984
+  ],
+  "best_val_step": 840,
+  "val": {
+    "loss": 0.34205879271030426,
+    "bce": 0.24219158291816711,
+    "huber": 0.09986720979213715,
+    "acc": 0.9075,
+    "auc": 0.962837436452204,
+    "mae_gev": 16.908525466918945,
+    "resolution": 0.1469534021615982,
+    "bias": 0.014013316947966814,
+    "r2": 0.7841761112213135
+  },
+  "test": {
+    "loss": 0.33514515310525894,
+    "bce": 0.23834127187728882,
+    "huber": 0.09680388122797012,
+    "acc": 0.9005,
+    "auc": 0.964295434170082,
+    "mae_gev": 16.644533157348633,
+    "resolution": 0.1435781446099281,
+    "bias": -0.003376515698619187,
+    "r2": 0.7639318108558655
+  },
+  "minutes": 31.16352529923121
+}

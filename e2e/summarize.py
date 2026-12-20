@@ -28,9 +28,19 @@ LABEL = {"l2vit_scratch": "L²ViT, from scratch", "l2vit_scratch-long": "L²ViT,
          "softmax-lcm_scratch": "Softmax ViT + LCM, from scratch",
          "l2vit_finetune": "L²ViT, pretrained (v1: pixels) + fine-tuned",
          "l2vit_finetune-v2": "L²ViT, pretrained (v2: patch energy) + fine-tuned",
-         "l2vit_finetune-v2-uniform": "L²ViT, pretrained (v2, uniform masking) + fine-tuned"}
+         "l2vit_finetune-v2-uniform": "L²ViT, pretrained (v2, uniform masking) + fine-tuned",
+         "l2vit_finetune-v2-uw6": "L²ViT, pretrained (v2, uniform masking, occupied weight 6) + fine-tuned",
+         "l2vit_finetune-v2-u60w6": "L²ViT, pretrained (v2, uniform masking 0.6, occupied weight 6) + fine-tuned",
+         "l2vit_finetune-v2-n20k": "L²ViT, pretrained (v2, 20k unlabelled jets) + fine-tuned",
+         "l2vit_finetune-v2-n6k": "L²ViT, pretrained (v2, 6k unlabelled jets) + fine-tuned",
+         "l2vit_finetune-p3-u60w6": "L²ViT, 3×3 patches, pretrained (uniform 0.6, occupied weight 6) + fine-tuned",
+         "l2vit_scratch-M": "L²ViT-M (6.5M), from scratch",
+         "l2vit_finetune-M-u60w6": "L²ViT-M (6.5M), pretrained (uniform 0.6, occupied weight 6) + fine-tuned"}
 COLOR = {"l2vit_finetune-v2": BLUE, "l2vit_finetune": LIGHT_BLUE, "l2vit_scratch": ORANGE, "softmax_scratch": GREY,
-         "l2vit_scratch-long": "#b85a1f", "softmax-lcm_scratch": "#5f5f5f", "l2vit_finetune-v2-uniform": "#1b5fae"}
+         "l2vit_scratch-long": "#b85a1f", "softmax-lcm_scratch": "#5f5f5f", "l2vit_finetune-v2-uniform": "#1b5fae",
+         "l2vit_finetune-v2-uw6": "#0d3f7a", "l2vit_finetune-v2-u60w6": "#4a8fd6",
+         "l2vit_finetune-v2-n20k": "#7a4a0d", "l2vit_finetune-v2-n6k": "#c98a3a",
+         "l2vit_finetune-p3-u60w6": "#2e7d5b", "l2vit_scratch-M": "#8a3b12", "l2vit_finetune-M-u60w6": "#123a6b"}
 MAIN = ["l2vit_scratch", "softmax_scratch", "l2vit_finetune", "l2vit_finetune-v2"]   # released and plotted
 # Tuning runs (scratch learning-rate sweep, e2e/run_tier2.sh) are not models of their own: they are
 # summarised in scratch_lr_sweep.json and left out of every table.

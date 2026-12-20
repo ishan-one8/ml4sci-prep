@@ -1,0 +1,11 @@
+{
+  "pixels_zero": 0.011366823880500521,
+  "energy_zero": 0.14407624781051578,
+  "energy_channel_mean": 0.11831345063830168,
+  "energy_neighbour_mean": 0.102733963075354,
+  "energy_position_mean": 0.09799912490448934,
+  "energy_position_mean_if_hidden": 0.09461505048380899,
+  "jets": 1000,
+  "hidden_patches": 223797,
+  "fit_jets": 4000
+}

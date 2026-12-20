@@ -1,0 +1,7 @@
+{"job": "results/e2e/pretrain_v2-n6k", "rc": 0, "min": 114.3}
+{"job": "l2vit_finetune-v2-n6k_train_10_s0", "rc": 0, "min": 8.3}
+{"job": "l2vit_finetune-v2-n6k_train_10_s1", "rc": 0, "min": 8.4}
+{"job": "l2vit_finetune-v2-n6k_train_10_s2", "rc": 0, "min": 8.3}
+{"job": "l2vit_finetune-v2-n6k_train_s0", "rc": 0, "min": 31.2}
+REORDER patch3 first Sat Dec 19 22:19:54 IST 2026
+RESTART patch3 with --micro 32 Sun Dec 20 00:03:02 IST 2026

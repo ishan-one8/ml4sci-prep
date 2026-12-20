@@ -44,7 +44,17 @@ PAIRS = [("l2vit_finetune-v2", "l2vit_scratch"), ("l2vit_finetune-v2", "l2vit_fi
          ("l2vit_finetune", "l2vit_scratch"), ("l2vit_finetune-v2", "l2vit_scratch-long"),
          ("l2vit_scratch-long", "l2vit_scratch"),
          ("l2vit_scratch", "softmax-lcm_scratch"), ("softmax-lcm_scratch", "softmax_scratch"),
-         ("l2vit_finetune-v2", "l2vit_finetune-v2-uniform"), ("l2vit_finetune-v2-uniform", "l2vit_scratch")]
+         ("l2vit_finetune-v2", "l2vit_finetune-v2-uniform"), ("l2vit_finetune-v2-uniform", "l2vit_scratch"),
+         # study 1: leak-free masking (uniform mask, occupied patches weighted in the loss)
+         ("l2vit_finetune-v2-uw6", "l2vit_finetune-v2"), ("l2vit_finetune-v2-uw6", "l2vit_finetune-v2-uniform"),
+         ("l2vit_finetune-v2-u60w6", "l2vit_finetune-v2"), ("l2vit_finetune-v2-u60w6", "l2vit_finetune-v2-uniform"),
+         # study 3: how much unlabelled data the pretraining needs
+         ("l2vit_finetune-v2", "l2vit_finetune-v2-n20k"), ("l2vit_finetune-v2", "l2vit_finetune-v2-n6k"),
+         ("l2vit_finetune-v2-n6k", "l2vit_scratch"), ("l2vit_finetune-v2-n20k", "l2vit_finetune-v2-n6k"),
+         # patch size and model size, both against the 5x5, 1.26M leak-free recipe
+         ("l2vit_finetune-p3-u60w6", "l2vit_finetune-v2-u60w6"),
+         ("l2vit_finetune-M-u60w6", "l2vit_finetune-v2-u60w6"), ("l2vit_finetune-M-u60w6", "l2vit_scratch-M"),
+         ("l2vit_scratch-M", "l2vit_scratch")]
 
 
 # ------------------------------------------------------------ weighted (bootstrap) metrics
@@ -236,7 +246,11 @@ def main() -> None:
 SHORT = {"l2vit_finetune-v2": "v2 fine-tuned", "l2vit_finetune": "v1 fine-tuned",
          "l2vit_scratch": "L²ViT scratch", "softmax_scratch": "softmax scratch",
          "l2vit_scratch-long": "L²ViT scratch, 60 ep.", "softmax-lcm_scratch": "softmax + LCM scratch",
-         "l2vit_finetune-v2-uniform": "v2 uniform-mask fine-tuned"}
+         "l2vit_finetune-v2-uniform": "v2 uniform-mask fine-tuned",
+         "l2vit_finetune-v2-uw6": "v2 uniform + occ. weight 6", "l2vit_finetune-v2-u60w6": "v2 uniform 0.6 + occ. weight 6",
+         "l2vit_finetune-v2-n20k": "v2, 20k unlabelled jets", "l2vit_finetune-v2-n6k": "v2, 6k unlabelled jets",
+         "l2vit_finetune-p3-u60w6": "3×3 patches, u0.6 + w6", "l2vit_scratch-M": "L²ViT-M scratch",
+         "l2vit_finetune-M-u60w6": "L²ViT-M, u0.6 + w6"}
 
 
 def fp(p: float) -> str:

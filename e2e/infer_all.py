@@ -55,7 +55,9 @@ def main() -> None:
         if (d / "predictions.npz").exists():
             print("skip", d.name); continue
         ck = torch.load(d / "model.pt", map_location=device)
-        model = JetModel(Backbone(ck["arch"])).to(device)
+        a = json.loads((d / "summary.json").read_text())["args"]   # model size lives in the run's args
+        size = {k: int(a[k]) for k in ("dim", "depth", "heads") if a.get(k) is not None}
+        model = JetModel(Backbone(ck["arch"], patch=ck.get("patch", 5), **size)).to(device)
         model.load_state_dict(ck["state_dict"])
         model.eval()
         v, t = run(model, X, va, device, ck["m_mu"], ck["m_sd"]), run(model, X, te, device, ck["m_mu"], ck["m_sd"])

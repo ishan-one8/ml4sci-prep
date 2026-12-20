@@ -28,6 +28,21 @@ IMG = 125
 PATCH = 5
 GRID = IMG // PATCH  # 25
 IN_CH = 8
+WINDOW = 5  # LWA window; the token grid must be a multiple of it
+
+
+def grid_for(patch: int) -> int:
+    """Token grid side for a patch size: the smallest multiple of the 5 x 5 window
+    that covers the 125-pixel image (25 for 5-pixel patches, 45 for 3-pixel ones)."""
+    g = -(-IMG // patch)
+    return -(-g // WINDOW) * WINDOW
+
+
+def pad_for(patch: int) -> tuple[int, int]:
+    """Zero padding (before, after) that makes the image grid_for(patch) * patch wide.
+    Jet images are mostly empty, so zeros are the natural fill."""
+    total = grid_for(patch) * patch - IMG
+    return total // 2, total - total // 2
 
 
 def to_grid(x: torch.Tensor) -> torch.Tensor:
@@ -211,10 +226,11 @@ class Backbone(nn.Module):
     'softmax-lcm' (softmax everywhere, LCM after every second block as in L²ViT)."""
 
     def __init__(self, kind: str = "l2vit", dim: int = 128, depth: int = 6, heads: int = 4,
-                 drop_path: float = 0.1):
+                 drop_path: float = 0.1, patch: int = PATCH):
         super().__init__()
-        self.dim = dim
-        self.embed = nn.Conv2d(IN_CH, dim, PATCH, stride=PATCH)
+        self.dim, self.patch = dim, patch
+        self.grid, self.pad = grid_for(patch), pad_for(patch)
+        self.embed = nn.Conv2d(IN_CH, dim, patch, stride=patch)
         self.mask_token = nn.Parameter(torch.zeros(1, 1, dim))
         nn.init.trunc_normal_(self.mask_token, std=0.02)
         assert kind in ("l2vit", "softmax", "softmax-lcm"), kind
@@ -235,9 +251,16 @@ class Backbone(nn.Module):
             nn.init.ones_(m.weight)
             nn.init.zeros_(m.bias)
 
+    def prepare(self, img: torch.Tensor) -> torch.Tensor:
+        """(B, 8, 125, 125) -> zero-padded to (B, 8, grid * patch, grid * patch).
+        A no-op for the default 5-pixel patches."""
+        a, b = self.pad
+        return F.pad(img, (a, b, a, b)) if a or b else img
+
     def forward(self, img: torch.Tensor, mask: torch.Tensor | None = None) -> torch.Tensor:
-        """img: (B, 8, 125, 125) preprocessed; mask: (B, 625) bool, True = hidden."""
-        x = from_grid(self.embed(img))
+        """img: (B, 8, 125, 125) preprocessed; mask: (B, grid**2) bool, True = hidden
+        (625 tokens for the default 5-pixel patches)."""
+        x = from_grid(self.embed(self.prepare(img)))
         if mask is not None:
             x = torch.where(mask.unsqueeze(-1), self.mask_token.to(x.dtype), x)
         for blk in self.blocks:
@@ -280,21 +303,33 @@ class MIMModel(nn.Module):
         super().__init__()
         assert target in ("pixels", "energy"), target
         self.backbone, self.target = backbone, target
-        self.decoder = nn.Linear(backbone.dim, PATCH * PATCH * IN_CH if target == "pixels" else IN_CH)
+        p = backbone.patch
+        self.decoder = nn.Linear(backbone.dim, p * p * IN_CH if target == "pixels" else IN_CH)
 
     def targets(self, img):
+        p, img = self.backbone.patch, self.backbone.prepare(img)
         if self.target == "pixels":
-            return F.unfold(img, PATCH, stride=PATCH).transpose(1, 2)               # (B, 625, 200)
-        energy = F.avg_pool2d(img.float(), PATCH) * (PATCH * PATCH)                  # (B, 8, 25, 25)
-        return torch.log1p(energy).flatten(2).transpose(1, 2)                        # (B, 625, 8)
+            return F.unfold(img, p, stride=p).transpose(1, 2)                       # (B, 625, 200) at p=5
+        energy = F.avg_pool2d(img.float(), p) * (p * p)                              # (B, 8, 25, 25) at p=5
+        return torch.log1p(energy).flatten(2).transpose(1, 2)                        # (B, 625, 8) at p=5
 
-    def forward(self, img, mask, encoder_input=None):
+    def forward(self, img, mask, encoder_input=None, occ_weight: float = 1.0):
         """encoder_input: what the encoder sees (default img). The mask-only control
-        passes zeros, so the only information left is which patches are hidden."""
+        passes zeros, so the only information left is which patches are hidden.
+
+        occ_weight: loss weight of hidden patches that hold any deposit (empty ones
+        weigh 1). With uniform masking, occ_weight = p_signal / p_empty gives the
+        hidden set the same expected share of occupied patches as the energy-aware
+        mask, while the mask itself says nothing about the jet."""
         pred = self.decoder(self.backbone(img if encoder_input is None else encoder_input, mask)).float()
-        diff = pred - self.targets(img).float()
+        tgt = self.targets(img).float()
+        diff = pred - tgt
         err = (diff.abs() if self.target == "pixels" else diff.square()).mean(-1)   # per patch
-        return (err * mask).sum() / mask.sum().clamp(min=1)
+        w = mask.float()
+        if occ_weight != 1.0:
+            occupied = (tgt.amax(-1) > 0).float()   # both targets are > 0 exactly where there is a deposit
+            w = w * (1 + (occ_weight - 1) * occupied)
+        return (err * w).sum() / w.sum().clamp(min=1)
 
 
 def n_params(m: nn.Module) -> int:

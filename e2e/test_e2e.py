@@ -182,3 +182,77 @@ def test_predict_rejects_inputs_unlike_the_training_data():
         check_input(bad)
     with pytest.warns(UserWarning, match="normalised"):
         check_input(good / 255)                                       # already scaled to [0, 1]
+
+
+def test_patch_grid_and_padding():
+    from model import grid_for, pad_for
+    assert (grid_for(5), pad_for(5)) == (25, (0, 0))          # default: unchanged
+    assert (grid_for(3), pad_for(3)) == (45, (5, 5))          # 135 px -> 2,025 tokens
+    assert grid_for(4) == 35 and sum(pad_for(4)) == 15
+
+
+@pytest.mark.parametrize("patch", [3, 4])
+def test_finer_patches_shapes(patch):
+    from model import grid_for
+    g = grid_for(patch)
+    bb = Backbone("l2vit", dim=32, depth=2, heads=2, patch=patch)
+    lo, mz = JetModel(bb).eval()(torch.rand(2, 8, 125, 125))
+    assert lo.shape == mz.shape == (2,)
+    for target in ("pixels", "energy"):
+        mim = MIMModel(Backbone("l2vit", dim=32, depth=2, heads=2, patch=patch), target)
+        assert mim.targets(torch.rand(2, 8, 125, 125)).shape[1] == g * g
+        assert torch.isfinite(mim(torch.rand(2, 8, 125, 125), torch.rand(2, g * g) < 0.5))
+    m = energy_mask(torch.rand(2, 8, 125, 125), 0.6, 0.1, patch=patch)
+    assert m.shape == (2, g * g)
+
+
+def test_finer_patch_energy_target_is_conserved():
+    """Padding adds only zeros, so the total energy the target sees is unchanged."""
+    img = torch.rand(2, 8, 125, 125)
+    for patch in (3, 5):
+        mim = MIMModel(Backbone("l2vit", dim=32, depth=2, heads=2, patch=patch), "energy")
+        total = torch.expm1(mim.targets(img)).sum(1)
+        assert torch.allclose(total, img.sum((2, 3)), rtol=1e-4)
+
+
+def test_default_patch_state_dict_unchanged():
+    """Old 5-pixel checkpoints must still load: no new parameters or buffers."""
+    a = Backbone("l2vit", dim=32, depth=2, heads=2).state_dict()
+    b = Backbone("l2vit", dim=32, depth=2, heads=2, patch=5).state_dict()
+    assert a.keys() == b.keys() and all(a[k].shape == b[k].shape for k in a)
+
+
+def test_occupied_weight_matches_energy_mask_loss_share():
+    """Uniform masking with occupied weight p_signal / p_empty gives occupied patches the
+    same expected share of the loss weight as the energy-aware mask (study 1)."""
+    from pretrain import occupied_patches, uniform_mask
+    g = torch.Generator().manual_seed(0)
+    x = torch.zeros(64, 8, 125, 125)
+    x[:, :, :60, :60] = torch.rand(64, 8, 60, 60, generator=g) * (torch.rand(64, 8, 60, 60, generator=g) < 0.05)
+    occ = occupied_patches(x).float()
+    em = energy_mask(x, 0.6, 0.1, g).float()
+    share_energy = (em * occ).sum() / em.sum()
+    um = uniform_mask(x, 0.36, g).float()
+    w = um * (1 + 5 * occ)
+    share_uniform = (w * occ).sum() / w.sum()
+    assert abs(share_energy - share_uniform) < 0.02
+
+
+def test_occupied_weight_one_is_the_plain_loss_and_weights_occupied_patches():
+    torch.manual_seed(0)
+    m = MIMModel(Backbone(dim=16, depth=2, heads=2), "energy").eval()
+    x = torch.zeros(2, 8, 125, 125)
+    x[:, :, :10, :10] = 0.5                                      # 4 occupied patches per jet
+    mask = torch.zeros(2, 625, dtype=torch.bool)
+    mask[:, :50] = True                                          # 4 occupied + 46 empty hidden
+    with torch.no_grad():
+        pred = m.decoder(m.backbone(x, mask)).float()
+        err = (pred - m.targets(x)).square().mean(-1)
+        occ = (m.targets(x).amax(-1) > 0)
+        plain = (err * mask).sum() / mask.sum()
+        w = mask * (1 + 5 * occ)
+        weighted = (err * w).sum() / w.sum()
+        assert torch.allclose(m(x, mask), plain, atol=1e-6)
+        assert torch.allclose(m(x, mask, occ_weight=1.0), plain, atol=1e-6)
+        assert torch.allclose(m(x, mask, occ_weight=6.0), weighted, atol=1e-6)
+        assert occ.sum() == 8

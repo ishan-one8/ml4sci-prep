@@ -1,0 +1,14 @@
+occupied patches 0.253; hidden fraction 0.600 (uniform mask, encoder input: image, occupied weight 6.0)
+pretraining 1.25M backbone on 59000 jets, 5531 steps
+occupied patches 0.253; hidden fraction 0.600 (uniform mask, encoder input: image, occupied weight 6.0)
+pretraining 1.25M backbone on 59000 jets, 5531 steps
+{'step': 115, 'epoch': 0.25, 'train_l1': 0.1403273021073445, 'val_l1': 0.0440552644431591, 'val_energy_mask': 0.04655350651592016, 'minutes': 8.57212418715159}
+{'step': 230, 'epoch': 0.5, 'train_l1': 0.04005386667407077, 'val_l1': 0.03617270942777395, 'val_energy_mask': 0.03644650802016258, 'minutes': 17.54286138614019}
+{'step': 345, 'epoch': 0.75, 'train_l1': 0.034044800374818884, 'val_l1': 0.03234903980046511, 'val_energy_mask': 0.032395641319453716, 'minutes': 26.06803659995397}
+{'step': 460, 'epoch': 1.0, 'train_l1': 0.032026675554073375, 'val_l1': 0.03135698568075895, 'val_energy_mask': 0.03138164756819606, 'minutes': 34.772434902191165}
+{'step': 575, 'epoch': 1.25, 'train_l1': 0.031171152967473734, 'val_l1': 0.030681766103953123, 'val_energy_mask': 0.03102510841563344, 'minutes': 42.99461867014567}
+{'step': 690, 'epoch': 1.5, 'train_l1': 0.030762422910850983, 'val_l1': 0.030152219347655773, 'val_energy_mask': 0.03024178883060813, 'minutes': 51.737398068110146}
+{'step': 805, 'epoch': 1.75, 'train_l1': 0.030316804300831713, 'val_l1': 0.029910604935139418, 'val_energy_mask': 0.030056287068873644, 'minutes': 60.230391617616014}
+{'step': 920, 'epoch': 2.0, 'train_l1': 0.03004724096668803, 'val_l1': 0.02965815318748355, 'val_energy_mask': 0.029736740980297327, 'minutes': 68.69934715032578}
+{'step': 1035, 'epoch': 2.25, 'train_l1': 0.02980248325544855, 'val_l1': 0.029405070934444666, 'val_energy_mask': 0.0300186974927783, 'minutes': 77.83367003599803}
+{'step': 1150, 'epoch': 2.5, 'train_l1': 0.029661296810144965, 'val_l1': 0.029324828181415796, 'val_energy_mask': 0.029833832755684853, 'minutes': 87.12486138741176}

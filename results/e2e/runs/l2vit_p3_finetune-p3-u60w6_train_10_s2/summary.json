@@ -1,0 +1,54 @@
+{
+  "name": "l2vit_p3_finetune-p3-u60w6_train_10_s2",
+  "args": {
+    "data": "/kaggle/tmp/e2e",
+    "mode": "finetune",
+    "arch": "l2vit",
+    "pretrained": "results/e2e/pretrain_p3-u60w6/backbone.pt",
+    "dim": "128",
+    "depth": "6",
+    "heads": "4",
+    "patch": "3",
+    "subset": "train_10",
+    "seed": "2",
+    "steps": "None",
+    "batch": "128",
+    "micro": "None",
+    "lr": "None",
+    "lr_backbone": "0.0001",
+    "evals": "30",
+    "tag": "p3-u60w6",
+    "splits": "results/e2e/splits.json",
+    "out": "results/e2e/runs"
+  },
+  "steps": 450,
+  "params": 1264258,
+  "mass_norm": [
+    142.6361083984375,
+    51.67802047729492
+  ],
+  "best_val_step": 225,
+  "val": {
+    "loss": 0.42581723630428314,
+    "bce": 0.2881579101085663,
+    "huber": 0.13765932619571686,
+    "acc": 0.8825,
+    "auc": 0.9486552567237163,
+    "mae_gev": 20.443565368652344,
+    "resolution": 0.1806430399417877,
+    "bias": 0.02442603837698698,
+    "r2": 0.683108925819397
+  },
+  "test": {
+    "loss": 0.4219284951686859,
+    "bce": 0.28323423862457275,
+    "huber": 0.13869425654411316,
+    "acc": 0.8855,
+    "auc": 0.9502133228739755,
+    "mae_gev": 20.388879776000977,
+    "resolution": 0.17541557192802426,
+    "bias": 0.013954312540590763,
+    "r2": 0.650418221950531
+  },
+  "minutes": 10.449788280328114
+}

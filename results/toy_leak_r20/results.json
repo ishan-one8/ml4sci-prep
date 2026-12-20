@@ -1,0 +1,59 @@
+{
+ "occupied_fraction": 0.37260952591896057,
+ "args": {
+  "n_train": "20000",
+  "n_val": "2000",
+  "hidden": "0.36",
+  "ratios": "20",
+  "seeds": "3",
+  "steps": "3000",
+  "batch": "64",
+  "threads": "4",
+  "images": "None",
+  "out": "results/toy_leak_r20"
+ },
+ "rows": [
+  {
+   "ratio": 20.0,
+   "seed": 0,
+   "zero": 2.517441987991333,
+   "const": 0.8438130617141724,
+   "image": 0.061009980738162994,
+   "mask_only": 0.11377780139446259,
+   "posmean": 0.8871039748191833,
+   "leak_fraction_vs_const": 0.9325911944668026,
+   "leak_fraction": 0.9361237086404428,
+   "p_occupied_given_hidden": 0.9231347441673279,
+   "mi_bits": 0.5928059380860379,
+   "minutes": 14.69960325161616
+  },
+  {
+   "ratio": 20.0,
+   "seed": 1,
+   "zero": 2.517441987991333,
+   "const": 0.8438130617141724,
+   "image": 0.06027410924434662,
+   "mask_only": 0.11324485391378403,
+   "posmean": 0.8871039748191833,
+   "leak_fraction_vs_const": 0.9323955184327899,
+   "leak_fraction": 0.9359351338469002,
+   "p_occupied_given_hidden": 0.9231347441673279,
+   "mi_bits": 0.5928059380860379,
+   "minutes": 18.072118119398752
+  },
+  {
+   "ratio": 20.0,
+   "seed": 2,
+   "zero": 2.517441987991333,
+   "const": 0.8438130617141724,
+   "image": 0.060322355479002,
+   "mask_only": 0.1142987608909607,
+   "posmean": 0.8871039748191833,
+   "leak_fraction_vs_const": 0.931107791091325,
+   "leak_fraction": 0.9347150394380623,
+   "p_occupied_given_hidden": 0.9231347441673279,
+   "mi_bits": 0.5928059380860379,
+   "minutes": 31.109227764606477
+  }
+ ]
+}

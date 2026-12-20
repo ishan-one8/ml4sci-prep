@@ -1,0 +1,4 @@
+occupied fraction 0.373; hidden fraction 0.36
+{'ratio': 20.0, 'seed': 0, 'zero': 2.5174, 'const': 0.8438, 'image': 0.061, 'mask_only': 0.1138, 'posmean': 0.8871, 'leak_fraction_vs_const': 0.9326, 'leak_fraction': 0.9361, 'p_occupied_given_hidden': 0.9231, 'mi_bits': 0.5928, 'minutes': 14.6996}
+{'ratio': 20.0, 'seed': 1, 'zero': 2.5174, 'const': 0.8438, 'image': 0.0603, 'mask_only': 0.1132, 'posmean': 0.8871, 'leak_fraction_vs_const': 0.9324, 'leak_fraction': 0.9359, 'p_occupied_given_hidden': 0.9231, 'mi_bits': 0.5928, 'minutes': 18.0721}
+{'ratio': 20.0, 'seed': 2, 'zero': 2.5174, 'const': 0.8438, 'image': 0.0603, 'mask_only': 0.1143, 'posmean': 0.8871, 'leak_fraction_vs_const': 0.9311, 'leak_fraction': 0.9347, 'p_occupied_given_hidden': 0.9231, 'mi_bits': 0.5928, 'minutes': 31.1092}

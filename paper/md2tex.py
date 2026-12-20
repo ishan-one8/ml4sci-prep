@@ -10,7 +10,7 @@ from pathlib import Path
 
 HERE = Path(__file__).parent
 UNI = {"−": r"\textminus{}", "×": r"$\times$", "Δ": r"$\Delta$", "²": r"\textsuperscript{2}", "≈": r"$\approx$",
-       "→": r"$\rightarrow$", "α": r"$\alpha$", "≥": r"$\geq$", "≤": r"$\leq$", "±": r"$\pm$", "–": "--", "—": "---"}
+       "→": r"$\rightarrow$", "α": r"$\alpha$", "≥": r"$\geq$", "≤": r"$\leq$", "±": r"$\pm$", "–": "--", "—": "---", "á": r"\'{a}", "ä": '\\"{a}'}
 
 
 def esc(t: str) -> str:
@@ -53,7 +53,7 @@ def main() -> None:
     title = lines[0].lstrip("# ").strip()
     out = [r"\documentclass[11pt]{article}", r"\usepackage[a4paper,margin=2.3cm]{geometry}",
            r"\usepackage{textcomp,booktabs,tabularx,array,graphicx,amsmath,microtype,float}",
-           r"\usepackage[hidelinks]{hyperref}", r"\usepackage{fontspec}",
+           r"\usepackage{iftex}\ifPDFTeX\usepackage[utf8]{inputenc}\usepackage[T1]{fontenc}\fi\usepackage{lmodern}", r"\usepackage[hidelinks]{hyperref}",
            r"\setlength{\parskip}{4pt}\setlength{\parindent}{0pt}",
            r"\title{" + inline(title) + "}",
            r"\author{Ishan Kumar\\ \small Newton School of Technology, Bengaluru}", r"\date{December 2026}",

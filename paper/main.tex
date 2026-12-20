@@ -1,8 +1,8 @@
 \documentclass[11pt]{article}
 \usepackage[a4paper,margin=2.3cm]{geometry}
 \usepackage{textcomp,booktabs,tabularx,array,graphicx,amsmath,microtype,float}
+\usepackage{iftex}\ifPDFTeX\usepackage[utf8]{inputenc}\usepackage[T1]{fontenc}\fi\usepackage{lmodern}
 \usepackage[hidelinks]{hyperref}
-\usepackage{fontspec}
 \setlength{\parskip}{4pt}\setlength{\parindent}{0pt}
 \title{Where does masked pretraining help on calorimeter jet images? Energy targets, a masking leak, and label efficiency}
 \author{Ishan Kumar\\ \small Newton School of Technology, Bengaluru}
@@ -337,11 +337,11 @@ Finer patches do not help. Classification is unchanged (\textminus{}0.0016 and \
 \subsection*{References}
 
 \begin{enumerate}\setlength{\itemsep}{1pt}
-\item K. He, X. Chen, S. Xie, Y. Li, P. Dollár, R. Girshick. Masked Autoencoders Are Scalable Vision Learners. CVPR 2022. arXiv:2111.06377.
+\item K. He, X. Chen, S. Xie, Y. Li, P. Doll\'{a}r, R. Girshick. Masked Autoencoders Are Scalable Vision Learners. CVPR 2022. arXiv:2111.06377.
 \item Z. Xie et al. SimMIM: A Simple Framework for Masked Image Modeling. CVPR 2022. arXiv:2111.09886.
 \item I. Kakogeorgiou et al. What to Hide from Your Students: Attention-Guided Masked Image Modeling. ECCV 2022. arXiv:2203.12719.
 \item H. Wang, K. Song, J. Fan, Y. Wang, J. Xie, Z. Zhang. Hard Patches Mining for Masked Image Modeling. CVPR 2023. arXiv:2304.05919.
-\item B. M. Dillon, G. Kasieczka, H. Olischläger, T. Plehn, P. Sorrenson, L. Vogel. Symmetries, Safety, and Self-Supervision. SciPost Phys. 12, 188 (2022). arXiv:2108.04253.
+\item B. M. Dillon, G. Kasieczka, H. Olischl\"{a}ger, T. Plehn, P. Sorrenson, L. Vogel. Symmetries, Safety, and Self-Supervision. SciPost Phys. 12, 188 (2022). arXiv:2108.04253.
 \item T. Golling, L. Heinrich, M. Kagan et al. Masked Particle Modeling on Sets: Towards Self-Supervised High Energy Physics Foundation Models. Mach. Learn.: Sci. Technol. 5, 035074 (2024). arXiv:2401.13537.
 \item M. Leigh, S. Klein, F. Charton, T. Golling, L. Heinrich, M. Kagan, I. Ochoa, M. Osadchy. Is Tokenization Needed for Masked Particle Modelling? Mach. Learn.: Sci. Technol. 6, 025075 (2025). arXiv:2409.12589.
 \item J. Birk, A. Hallin, G. Kasieczka. OmniJet-$\alpha$: The First Cross-Task Foundation Model for Particle Physics. Mach. Learn.: Sci. Technol. (2024). arXiv:2403.05618.

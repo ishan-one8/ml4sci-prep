@@ -11,3 +11,4 @@ results/symba/*_stdout*.log
 !weights/ensemble_v2/*.pt
 results/e2e/*.out
 paper/main.pdf
+paper/arxiv_upload.zip

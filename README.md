@@ -10,6 +10,24 @@ Each task is a self-contained Jupyter notebook that explains the approach, train
 | SYMBA, Specific Test 2.6: transformer-seeded genetic programming | [symba_test_2_6.ipynb](notebooks/symba_test_2_6.ipynb), [symba/](symba/) | exact recovery **48/100 vs 18/100** for plain GP (p < 1e-8), 28/100 for a random-seed control |
 | E2E, Specific Task 2h: linear attention ViT, pretrained, for mass regression and classification | [e2e_test_2h.ipynb](notebooks/e2e_test_2h.ipynb), [e2e/](e2e/) | fine-tuned: **AUC 0.964, mass MAE 16.6 GeV** vs 0.956 and 18.0 GeV from scratch (5 seeds each, every v2 seed beats every scratch seed, paired bootstrap p < 0.001); the gap holds against a tuned, 60-epoch scratch baseline; with 25% of the labels it matches scratch trained on all of them; 5-seed ensemble with flip TTA: AUC 0.967, MAE 16.0 GeV |
 
+## Paper
+
+The E2E work grew into a preprint: **Where does masked pretraining help on calorimeter jet images? Energy targets, a masking leak, and label efficiency** (Ishan Kumar, 2026).
+
+- Zenodo: [doi:10.5281/zenodo.25445625](https://doi.org/10.5281/zenodo.25445625)
+- PDF and LaTeX source: [paper/](paper/)
+
+```bibtex
+@misc{kumar2026maskedpretraining,
+  author    = {Kumar, Ishan},
+  title     = {Where does masked pretraining help on calorimeter jet images? Energy targets, a masking leak, and label efficiency},
+  year      = {2026},
+  publisher = {Zenodo},
+  doi       = {10.5281/zenodo.25445625},
+  url       = {https://doi.org/10.5281/zenodo.25445625}
+}
+```
+
 ---
 
 ## DeepLense Common Test I
